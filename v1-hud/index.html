@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIT PRATAP SINGH — Player 01 | Frontend Developer</title>
+<meta name="description" content="Gaming HUD portfolio of Amit Pratap Singh, Frontend Developer (JavaScript, HTML, CSS, React currently learning) and founder of WBC — Web Builders Community.">
+<style>
+:root{
+  --bg:#070408; --bg2:#0d0610; --panel:rgba(22,8,18,.82); --panel2:rgba(34,10,26,.75);
+  --crimson:#ff1e4d; --crimson2:#c4002f; --pink:#ff6b8a; --amber:#ffb020; --cyan:#22d3ee;
+  --green:#2ee66b; --text:#fff5f7; --muted:#c9a7b4; --dim:#8a6b78; --line:rgba(255,30,77,.45);
+  --mono:"Courier New",ui-monospace,monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;line-height:1.55}
+::selection{background:var(--crimson);color:#fff}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;box-shadow:0 0 0 5px rgba(255,176,32,.18),0 0 22px rgba(255,176,32,.45)}
+
+/* ---------- atmosphere ---------- */
+.bg{position:fixed;inset:0;z-index:-3;background:
+  radial-gradient(900px 520px at 85% -5%,rgba(255,30,77,.28),transparent 60%),
+  radial-gradient(700px 500px at -10% 55%,rgba(196,0,47,.20),transparent 60%),
+  radial-gradient(600px 420px at 55% 110%,rgba(34,211,238,.10),transparent 60%),
+  linear-gradient(180deg,#0d0610,#070408 45%,#0a040c)}
+.grid-bg{position:fixed;inset:0;z-index:-2;opacity:.5;
+  background-image:linear-gradient(rgba(255,30,77,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,30,77,.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 30%,transparent 100%);
+          mask-image:radial-gradient(ellipse 90% 70% at 50% 20%,#000 30%,transparent 100%)}
+.scanlines{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.vignette{position:fixed;inset:0;z-index:59;pointer-events:none;
+  background:radial-gradient(ellipse 105% 90% at 50% 45%,transparent 62%,rgba(0,0,0,.55) 100%)}
+.frame{position:fixed;inset:10px;z-index:58;pointer-events:none;border:1px solid rgba(255,30,77,.22)}
+.frame i{position:absolute;width:22px;height:22px;border:2px solid var(--crimson)}
+.frame i:nth-child(1){top:-2px;left:-2px;border-right:0;border-bottom:0}
+.frame i:nth-child(2){top:-2px;right:-2px;border-left:0;border-bottom:0}
+.frame i:nth-child(3){bottom:-2px;left:-2px;border-right:0;border-top:0}
+.frame i:nth-child(4){bottom:-2px;right:-2px;border-left:0;border-top:0}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+
+/* ---------- top HUD bar ---------- */
+.hudbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);
+  background:linear-gradient(180deg,rgba(10,4,12,.94),rgba(10,4,12,.78));
+  border-bottom:1px solid var(--line)}
+.hudbar .wrap{display:flex;align-items:center;gap:18px;min-height:60px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:11px;font-family:var(--mono);font-weight:700;letter-spacing:.14em;font-size:15px}
+.logo .diamond{width:16px;height:16px;background:var(--crimson);transform:rotate(45deg);flex:none;
+  box-shadow:0 0 14px var(--crimson),inset 0 0 0 3px #2a020d}
+.logo small{display:block;font-size:9px;letter-spacing:.34em;color:var(--pink);font-weight:400}
+nav.main{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.main a{font-family:var(--mono);font-size:12px;letter-spacing:.16em;padding:8px 12px;color:var(--muted);
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:.18s}
+nav.main a:hover,nav.main a:focus-visible{background:var(--crimson);color:#fff;outline:none}
+nav.main a b{color:var(--amber);font-weight:700;margin-right:5px}
+nav.main a:hover b{color:#fff}
+.status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--green)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- shared HUD panel ---------- */
+.panel{position:relative;background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+.panel::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 32%)}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--pink);text-transform:uppercase}
+.tag::before{content:"▸ ";color:var(--amber)}
+.sec-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:26px}
+.sec-head h2{font-size:clamp(28px,4.4vw,44px);font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1.05}
+.sec-head h2 span{color:var(--crimson);text-shadow:0 0 24px rgba(255,30,77,.65)}
+.sec-head .rule{flex:1;min-width:70px;height:2px;margin-bottom:12px;
+  background:repeating-linear-gradient(90deg,var(--crimson) 0 14px,transparent 14px 22px);opacity:.7}
+.sec-head p{width:100%;color:var(--muted);max-width:680px;font-size:15px}
+section{padding:clamp(52px,8vw,88px) 0 8px}
+
+/* ---------- hero / character select ---------- */
+.hero{padding-top:clamp(34px,5vw,58px)}
+.hero-grid{display:grid;grid-template-columns:400px 1fr;gap:26px;align-items:stretch}
+.char-card{padding:26px 26px 22px;text-align:center;overflow:hidden}
+.char-card .tag{display:block;text-align:left}
+.portrait{position:relative;width:196px;height:196px;margin:20px auto 14px}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,30,77,.65);animation:spin 26s linear infinite}
+.ring.r2{inset:13px;border-style:solid;border-color:rgba(255,176,32,.35);border-top-color:var(--amber);animation:spinr 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+.avatar{position:absolute;inset:26px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 28%,#5c0a24,#1c0410 68%);
+  border:2px solid var(--crimson);box-shadow:0 0 34px rgba(255,30,77,.5),inset 0 0 34px rgba(255,30,77,.35);
+  font-size:52px;font-weight:900;letter-spacing:.04em;color:#fff;text-shadow:0 0 18px var(--crimson)}
+.avatar small{position:absolute;bottom:26px;font-family:var(--mono);font-size:9px;letter-spacing:.4em;color:var(--pink);font-weight:400}
+.cross{position:absolute;background:rgba(255,30,77,.75)}
+.cross.h{left:-16px;right:-16px;top:50%;height:1px}
+.cross.v{top:-16px;bottom:-16px;left:50%;width:1px}
+.lvl-badge{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.22em;
+  background:var(--crimson);color:#fff;padding:5px 16px;font-weight:700;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);box-shadow:0 0 20px rgba(255,30,77,.55)}
+.char-card h3{font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-top:14px;font-family:var(--mono);font-weight:400}
+.stat-rows{margin-top:16px;text-align:left;display:grid;gap:8px}
+.stat-rows div{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:12px;
+  letter-spacing:.1em;padding:8px 12px;background:rgba(255,30,77,.07);border-left:3px solid var(--crimson)}
+.stat-rows span{color:var(--dim)}
+.stat-rows b{color:#fff;font-weight:700;text-align:right}
+.stat-rows b em{font-style:normal;color:var(--amber)}
+
+.hero-main{padding:clamp(26px,4vw,44px);display:flex;flex-direction:column}
+.hero-main h1{font-size:clamp(40px,6.2vw,76px);line-height:.98;font-weight:900;text-transform:uppercase;letter-spacing:.01em;margin:12px 0 6px}
+.hero-main h1 .l2{display:block;color:transparent;-webkit-text-stroke:2px var(--crimson);
+  text-shadow:0 0 34px rgba(255,30,77,.35)}
+.role-line{font-family:var(--mono);font-size:clamp(13px,1.8vw,16px);letter-spacing:.12em;color:var(--amber);min-height:1.6em}
+.role-line .cursor{display:inline-block;width:9px;height:1.05em;background:var(--amber);vertical-align:-2px;margin-left:4px;animation:pulse .8s infinite}
+.hero-main .bio{color:var(--muted);max-width:620px;margin-top:14px;font-size:16px}
+.hero-main .bio b{color:#fff}
+.select-label{margin-top:26px;font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--pink)}
+.class-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.class-btn{cursor:pointer;text-align:left;color:var(--text);font-family:var(--sans);
+  background:rgba(255,30,77,.06);border:1px solid rgba(255,30,77,.35);padding:14px 16px;transition:.18s;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.class-btn small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:var(--dim);margin-bottom:5px}
+.class-btn strong{font-size:16px;letter-spacing:.02em}
+.class-btn:hover{border-color:var(--pink);background:rgba(255,30,77,.13)}
+.class-btn[aria-pressed="true"]{background:linear-gradient(150deg,rgba(255,30,77,.34),rgba(196,0,47,.16));
+  border-color:var(--crimson);box-shadow:0 0 22px rgba(255,30,77,.35),inset 0 0 18px rgba(255,30,77,.18)}
+.class-btn[aria-pressed="true"] small{color:var(--amber)}
+.class-desc{margin-top:14px;padding:14px 16px;border-left:3px solid var(--amber);
+  background:rgba(255,176,32,.06);color:#f3dfe6;font-size:15px;min-height:76px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:26px}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;font-weight:700;
+  letter-spacing:.18em;padding:15px 26px;transition:.18s;cursor:pointer;border:1px solid var(--crimson);
+  clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.btn.primary{background:var(--crimson);color:#fff;box-shadow:0 0 26px rgba(255,30,77,.5)}
+.btn.primary:hover{background:#ff3d68;transform:translateY(-2px)}
+.btn.ghost{background:rgba(255,30,77,.05);color:#fff}
+.btn.ghost:hover{background:rgba(255,30,77,.18);transform:translateY(-2px)}
+.key-hint{margin-top:18px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--dim)}
+kbd{display:inline-block;border:1px solid rgba(255,255,255,.35);border-bottom-width:3px;border-radius:4px;
+  padding:1px 7px;font-family:var(--mono);font-size:11px;color:#fff;background:rgba(255,255,255,.07);margin:0 2px}
+
+/* ---------- HP / XP skill bars ---------- */
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.skill{padding:22px 24px}
+.skill-top{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+.skill h3{font-size:19px;letter-spacing:.04em;text-transform:uppercase}
+.skill h3 span{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.22em;margin-left:8px}
+.skill .lv{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--pink)}
+.skill p{color:var(--muted);font-size:14px;margin-top:6px}
+.bar{margin-top:14px;height:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,30,77,.4);
+  clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);position:relative;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width 1.3s cubic-bezier(.2,.8,.25,1);
+  background:repeating-linear-gradient(115deg,var(--crimson) 0 12px,#d9043d 12px 24px);
+  box-shadow:0 0 18px rgba(255,30,77,.75)}
+.bar.xp i{background:repeating-linear-gradient(115deg,var(--amber) 0 12px,#e08f00 12px 24px);box-shadow:0 0 18px rgba(255,176,32,.7)}
+.bar.learning i{background:repeating-linear-gradient(115deg,var(--cyan) 0 12px,#0e9bb8 12px 24px);box-shadow:0 0 18px rgba(34,211,238,.65)}
+.bar-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--dim);margin-top:7px}
+.badge-learn{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:#04141a;
+  background:var(--cyan);padding:2px 9px;font-weight:700;vertical-align:2px;margin-left:8px}
+.honest-note{margin-top:18px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--dim);
+  border:1px dashed rgba(255,176,32,.45);padding:13px 16px;background:rgba(255,176,32,.04)}
+.honest-note b{color:var(--amber)}
+
+/* ---------- missions ---------- */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.filter-btn{cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--muted);
+  background:transparent;border:1px solid rgba(255,30,77,.4);padding:9px 18px;transition:.18s;
+  clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.filter-btn:hover{color:#fff;border-color:var(--pink)}
+.filter-btn[aria-pressed="true"]{background:var(--crimson);color:#fff;border-color:var(--crimson);box-shadow:0 0 18px rgba(255,30,77,.5)}
+.missions{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.mission{padding:24px;display:flex;flex-direction:column;transition:.2s}
+.mission:hover{transform:translateY(-3px);border-color:var(--pink)}
+.mission.featured{grid-column:1/-1;background:linear-gradient(140deg,rgba(255,30,77,.22),rgba(22,8,18,.85) 55%)}
+.m-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.m-id{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--amber)}
+.m-status{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.24em;padding:4px 12px;
+  clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.m-status.live{background:var(--green);color:#04150a;box-shadow:0 0 16px rgba(46,230,107,.55)}
+.m-status.built{background:rgba(255,176,32,.16);color:var(--amber);border:1px solid rgba(255,176,32,.55)}
+.mission h3{font-size:clamp(21px,2.6vw,28px);text-transform:uppercase;letter-spacing:.02em;margin:12px 0 8px;line-height:1.15}
+.mission p{color:var(--muted);font-size:15px;flex:1}
+.mission.featured p{max-width:760px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#ffd7e0;
+  border:1px solid rgba(255,30,77,.45);padding:4px 11px;background:rgba(255,30,77,.08)}
+.m-link{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--pink);display:inline-flex;gap:8px;align-items:center}
+.m-link:hover{color:#fff;text-shadow:0 0 14px var(--crimson)}
+.mission[hidden]{display:none}
+
+/* ---------- achievements ---------- */
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ach{padding:26px;display:flex;gap:20px;align-items:flex-start}
+.trophy{flex:none;width:66px;height:66px;display:grid;place-items:center;font-size:30px;
+  background:radial-gradient(circle at 35% 30%,rgba(255,176,32,.4),rgba(255,176,32,.06));
+  border:1px solid rgba(255,176,32,.65);box-shadow:0 0 22px rgba(255,176,32,.3);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.ach .m-id{color:var(--amber)}
+.ach h3{font-size:20px;margin:7px 0 6px;line-height:1.25}
+.ach p{color:var(--muted);font-size:14px}
+.ach .unlock{margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--green)}
+
+/* ---------- contact / footer ---------- */
+.contact-panel{padding:clamp(28px,4.5vw,48px);text-align:center}
+.contact-panel h2{font-size:clamp(30px,5vw,52px);font-weight:900;text-transform:uppercase;line-height:1.05}
+.contact-panel h2 span{color:var(--crimson);text-shadow:0 0 26px rgba(255,30,77,.65)}
+.contact-panel p{color:var(--muted);max-width:600px;margin:16px auto 0}
+.contact-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+footer{padding:44px 0 56px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim)}
+footer .over{color:var(--pink);font-size:13px;letter-spacing:.4em;margin-bottom:10px}
+
+/* ---------- responsive ---------- */
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr}
+  .char-card{max-width:520px;margin:0 auto;width:100%}
+  .missions,.skills-grid,.ach-grid{grid-template-columns:1fr}
+  .mission.featured{grid-column:auto}
+}
+@media(max-width:620px){
+  .frame{display:none}
+  nav.main{order:3;width:100%;margin-left:0}
+  nav.main a{padding:7px 9px;font-size:11px}
+  .status{margin-left:auto}
+  .class-row{grid-template-columns:1fr}
+  .class-desc{min-height:0}
+  .cta-row .btn{flex:1;justify-content:center;text-align:center}
+  .ach{flex-direction:column}
+  .portrait{width:168px;height:168px}
+  .avatar{font-size:44px}
+  .hero-main h1{font-size:42px}
+  .key-hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="hudbar">
+  <div class="wrap">
+    <a class="logo" href="#top" data-nav aria-label="Amit Pratap Singh — back to top">
+      <span class="diamond" aria-hidden="true"></span>
+      <span>APS://PLAYER_01<small>FRONTEND DEVELOPER</small></span>
+    </a>
+    <nav class="main" aria-label="Main sections">
+      <a href="#character" data-nav><b>01</b>CHARACTER</a>
+      <a href="#skills" data-nav><b>02</b>SKILLS</a>
+      <a href="#missions" data-nav><b>03</b>MISSIONS</a>
+      <a href="#achievements" data-nav><b>04</b>TROPHIES</a>
+      <a href="#contact" data-nav><b>05</b>PARTY UP</a>
+    </nav>
+    <span class="status"><span class="dot" aria-hidden="true"></span>ONLINE</span>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <!-- ============ CHARACTER SELECT ============ -->
+  <section class="hero" id="character" aria-label="Character select">
+    <div class="hero-grid">
+
+      <div class="panel char-card">
+        <span class="tag">Character Select</span>
+        <div class="portrait" aria-hidden="true">
+          <span class="cross h"></span><span class="cross v"></span>
+          <span class="ring"></span><span class="ring r2"></span>
+          <span class="avatar">APS<small>PLAYER 01</small></span>
+        </div>
+        <span class="lvl-badge">◆ MAIN CHARACTER ◆</span>
+        <h3>Build · Ship · Learn · Repeat</h3>
+        <div class="stat-rows">
+          <div><span>CLASS</span><b>Frontend Developer</b></div>
+          <div><span>GUILD</span><b>WBC — <em>Founder</em></b></div>
+          <div><span>MAIN WEAPONS</span><b>JS · HTML · CSS</b></div>
+          <div><span>UNLOCKING</span><b>React <em>(learning)</em></b></div>
+          <div><span>QUEST LOG</span><b>BCA — Final Year</b></div>
+        </div>
+      </div>
+
+      <div class="panel hero-main">
+        <span class="tag">Press Start — Portfolio v1.0</span>
+        <h1>Amit Pratap <span class="l2">Singh</span></h1>
+        <p class="role-line"><span id="typed">FRONTEND DEVELOPER</span><span class="cursor" aria-hidden="true"></span></p>
+        <p class="bio">I build fast, responsive interfaces with <b>JavaScript, HTML and CSS</b> — and I am
+          <b>currently learning React</b>. I founded <b>WBC — Web Builders Community</b> and its platform
+          <b>THE WEB THAT THINKS</b>, where learners build real projects with AI mentors instead of only watching videos.</p>
+
+        <p class="select-label" id="selectLabel">▼ SELECT YOUR CHARACTER CLASS</p>
+        <div class="class-row" role="group" aria-labelledby="selectLabel">
+          <button type="button" class="class-btn" data-nav data-class="dev" aria-pressed="true">
+            <small>CLASS 01</small><strong>⚔ Frontend Dev</strong>
+          </button>
+          <button type="button" class="class-btn" data-nav data-class="founder" aria-pressed="false">
+            <small>CLASS 02</small><strong>♜ WBC Founder</strong>
+          </button>
+          <button type="button" class="class-btn" data-nav data-class="learner" aria-pressed="false">
+            <small>CLASS 03</small><strong>✦ BCA Final Year</strong>
+          </button>
+        </div>
+        <p class="class-desc" id="classDesc" aria-live="polite"></p>
+
+        <div class="cta-row">
+          <a class="btn primary" href="#missions" data-nav>▶ VIEW MISSIONS</a>
+          <a class="btn ghost" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener" data-nav>GITHUB ↗</a>
+          <a class="btn ghost" href="https://www.linkedin.com/in/amit-pratap-singh47/" target="_blank" rel="noopener" data-nav>LINKEDIN ↗</a>
+        </div>
+        <p class="key-hint">KEYBOARD: <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> MOVE &nbsp;·&nbsp; <kbd>Enter</kbd> SELECT &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>5</kbd> JUMP TO SECTION</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills" aria-label="Skills">
+    <div class="sec-head">
+      <div><span class="tag">02 · Character Stats</span><h2>HP / XP <span>Skill Bars</span></h2></div>
+      <div class="rule" aria-hidden="true"></div>
+      <p>Honest levels, no inflated stats. Core weapons are JavaScript, HTML and CSS. React is in the training arena — learning, not mastered.</p>
+    </div>
+
+    <div class="skills-grid">
+      <article class="panel skill">
+        <div class="skill-top"><h3>JavaScript <span>HP</span></h3><span class="lv">CORE WEAPON</span></div>
+        <p>DOM, events, async logic and interactive UI behaviour — the engine behind my projects.</p>
+        <div class="bar" role="img" aria-label="JavaScript: strong core skill"><i data-fill="82"></i></div>
+        <div class="bar-label"><span>HP</span><span>STRONG</span></div>
+      </article>
+
+      <article class="panel skill">
+        <div class="skill-top"><h3>HTML5 <span>HP</span></h3><span class="lv">CORE WEAPON</span></div>
+        <p>Semantic, accessible structure for pages that screen readers and search engines both understand.</p>
+        <div class="bar" role="img" aria-label="HTML5: strong core skill"><i data-fill="88"></i></div>
+        <div class="bar-label"><span>HP</span><span>STRONG</span></div>
+      </article>
+
+      <article class="panel skill">
+        <div class="skill-top"><h3>CSS3 <span>HP</span></h3><span class="lv">CORE WEAPON</span></div>
+        <p>Responsive layouts, animation and visual polish — this HUD included, pure CSS, no framework.</p>
+        <div class="bar" role="img" aria-label="CSS3: strong core skill"><i data-fill="85"></i></div>
+        <div class="bar-label"><span>HP</span><span>STRONG</span></div>
+      </article>
+
+      <article class="panel skill">
+        <div class="skill-top"><h3>React<span class="badge-learn">CURRENTLY LEARNING</span></h3><span class="lv">XP GRINDING</span></div>
+        <p>In active training: components, props and state. Honest bar — this one is still filling up.</p>
+        <div class="bar xp learning" role="img" aria-label="React: currently learning, early stage"><i data-fill="35"></i></div>
+        <div class="bar-label"><span>XP</span><span>LEVELING UP…</span></div>
+      </article>
+
+      <article class="panel skill">
+        <div class="skill-top"><h3>AI Tools <span>XP</span></h3><span class="lv">SUPPORT SKILL</span></div>
+        <p>Prompt engineering and AI-assisted building — used daily to design, code and review faster.</p>
+        <div class="bar xp" role="img" aria-label="AI tools: regular daily use"><i data-fill="76"></i></div>
+        <div class="bar-label"><span>XP</span><span>IN DAILY USE</span></div>
+      </article>
+
+      <article class="panel skill">
+        <div class="skill-top"><h3>PHP + Laravel <span>XP</span></h3><span class="lv">SIDE QUESTS</span></div>
+        <p>Explored through real builds: a chat app, an Instagram clone, a dashboard and an e-commerce store.</p>
+        <div class="bar xp" role="img" aria-label="PHP and Laravel: explored through projects"><i data-fill="48"></i></div>
+        <div class="bar-label"><span>XP</span><span>PROJECT-PROVEN</span></div>
+      </article>
+    </div>
+
+    <p class="honest-note"><b>⚠ NO FAKE STATS:</b> bars show relative comfort, not percentages or invented metrics. React is labelled “currently learning” everywhere — exactly where it stands.</p>
+  </section>
+
+  <!-- ============ MISSIONS ============ -->
+  <section id="missions" aria-label="Projects as missions">
+    <div class="sec-head">
+      <div><span class="tag">03 · Quest Log</span><h2>Missions <span>= Projects</span></h2></div>
+      <div class="rule" aria-hidden="true"></div>
+      <p>Every mission below is a real build. One is live in production; the rest are completed builds on GitHub.</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter missions by status">
+      <button type="button" class="filter-btn" data-nav data-filter="all" aria-pressed="true">ALL MISSIONS</button>
+      <button type="button" class="filter-btn" data-nav data-filter="live" aria-pressed="false">● LIVE</button>
+      <button type="button" class="filter-btn" data-nav data-filter="built" aria-pressed="false">◆ BUILT</button>
+    </div>
+
+    <div class="missions">
+      <article class="panel mission featured" data-status="live">
+        <div class="m-top"><span class="m-id">MISSION 01 · MAIN QUEST</span><span class="m-status live">● LIVE</span></div>
+        <h3>WBC — The Web That Thinks</h3>
+        <p>My flagship: the learning platform of WBC (Web Builders Community), which I founded. Learners build real
+           projects alongside AI mentors — Structura, Prism, Spark and more — instead of passively watching videos.
+           Live in production with accounts, tracks and certificates.</p>
+        <div class="chips"><span class="chip">FOUNDER</span><span class="chip">AI MENTORS</span><span class="chip">LEARNING PLATFORM</span><span class="chip">LIVE IN PRODUCTION</span></div>
+        <a class="m-link" href="https://web-that-thinks-fullstack.vercel.app" target="_blank" rel="noopener" data-nav>▶ ENTER THE PLATFORM ↗</a>
+      </article>
+
+      <article class="panel mission" data-status="built">
+        <div class="m-top"><span class="m-id">MISSION 02</span><span class="m-status built">◆ BUILT</span></div>
+        <h3>WHISPER — PHP Chat</h3>
+        <p>A real-time-feel chat application built with PHP, SQLite (PDO) and AJAX polling — messaging, users and
+           conversation threads without a heavy framework.</p>
+        <div class="chips"><span class="chip">PHP</span><span class="chip">SQLITE · PDO</span><span class="chip">AJAX</span></div>
+        <a class="m-link" href="https://github.com/amitpratap112802-code/whisper-php-chat" target="_blank" rel="noopener" data-nav>VIEW ON GITHUB ↗</a>
+      </article>
+
+      <article class="panel mission" data-status="built">
+        <div class="m-top"><span class="m-id">MISSION 03</span><span class="m-status built">◆ BUILT</span></div>
+        <h3>Instagram Clone — PHP</h3>
+        <p>A social-media clone in PHP: feed, posts and profile flows rebuilt from scratch to learn how big
+           platforms structure their data and pages.</p>
+        <div class="chips"><span class="chip">PHP</span><span class="chip">SOCIAL UI</span><span class="chip">CRUD</span></div>
+        <a class="m-link" href="https://github.com/amitpratap112802-code/instagram-clone-php" target="_blank" rel="noopener" data-nav>VIEW ON GITHUB ↗</a>
+      </article>
+
+      <article class="panel mission" data-status="built">
+        <div class="m-top"><span class="m-id">MISSION 04</span><span class="m-status built">◆ BUILT</span></div>
+        <h3>Laravel Dashboard</h3>
+        <p>A Laravel-powered dashboard demo exploring routing, Blade views and admin-style layouts — my first
+           steps into a full MVC framework.</p>
+        <div class="chips"><span class="chip">LARAVEL</span><span class="chip">BLADE</span><span class="chip">MVC</span></div>
+        <a class="m-link" href="https://github.com/amitpratap112802-code/laravel-frontend-demo" target="_blank" rel="noopener" data-nav>VIEW ON GITHUB ↗</a>
+      </article>
+
+      <article class="panel mission" data-status="built">
+        <div class="m-top"><span class="m-id">MISSION 05</span><span class="m-status built">◆ BUILT</span></div>
+        <h3>Laravel E-Commerce</h3>
+        <p>A complete store build in Laravel — product catalogue, cart flow and checkout pages — proving the
+           framework end to end, not just a hello-world.</p>
+        <div class="chips"><span class="chip">LARAVEL</span><span class="chip">E-COMMERCE</span><span class="chip">CART FLOW</span></div>
+        <a class="m-link" href="https://github.com/amitpratap112802-code/laravel-ecommerce" target="_blank" rel="noopener" data-nav>VIEW ON GITHUB ↗</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ ACHIEVEMENTS ============ -->
+  <section id="achievements" aria-label="Achievements and certificates">
+    <div class="sec-head">
+      <div><span class="tag">04 · Trophy Room</span><h2>Achievements <span>Unlocked</span></h2></div>
+      <div class="rule" aria-hidden="true"></div>
+      <p>Real certificates only — nothing padded, nothing invented.</p>
+    </div>
+
+    <div class="ach-grid">
+      <article class="panel ach">
+        <div class="trophy" aria-hidden="true">🏆</div>
+        <div>
+          <span class="m-id">ACHIEVEMENT 01 · CERTIFICATE</span>
+          <h3>ChatGPT AI QuizOff — Top 50</h3>
+          <p>Placed in the Top 50 of the ChatGPT AI QuizOff, testing applied AI knowledge under competition conditions.</p>
+          <p class="unlock">✓ UNLOCKED</p>
+        </div>
+      </article>
+
+      <article class="panel ach">
+        <div class="trophy" aria-hidden="true">⚡</div>
+        <div>
+          <span class="m-id">ACHIEVEMENT 02 · CERTIFICATE</span>
+          <h3>Axis HackSprint 2.0 — Participation</h3>
+          <p>Competed in Axis HackSprint 2.0, building under hackathon time pressure with a team.</p>
+          <p class="unlock">✓ UNLOCKED</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" aria-label="Contact">
+    <div class="panel contact-panel">
+      <span class="tag">05 · Final Stage</span>
+      <h2>Party Up — <span>Let's Build</span></h2>
+      <p>Frontend roles, freelance builds, or WBC collaborations — send a party invite and I will respond.
+         No respawn timers, no AFK.</p>
+      <div class="contact-links">
+        <a class="btn primary" href="mailto:amitpratap112802@gmail.com" data-nav>✉ EMAIL ME</a>
+        <a class="btn ghost" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener" data-nav>GITHUB ↗</a>
+        <a class="btn ghost" href="https://www.linkedin.com/in/amit-pratap-singh47/" target="_blank" rel="noopener" data-nav>LINKEDIN ↗</a>
+      </div>
+      <p style="margin-top:22px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim)">amitpratap112802@gmail.com</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="over">— GAME ON —</p>
+    <p>© <span id="year"></span> AMIT PRATAP SINGH · FRONTEND DEVELOPER · FOUNDER, WBC<br>
+    V1 GAMING HUD · VANILLA HTML/CSS/JS · NO TRACKING · REACT: CURRENTLY LEARNING</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---- character class select ---- */
+  var CLASSES = {
+    dev:     "⚔ FRONTEND DEVELOPER — JavaScript, HTML and CSS are my core weapons. I turn designs into fast, responsive, interactive interfaces. React is the next unlock: currently learning it, honestly labelled.",
+    founder: "♜ WBC FOUNDER — I founded WBC, the Web Builders Community, and built its platform THE WEB THAT THINKS: AI-mentor-guided project building for learners, live in production today.",
+    learner: "✦ BCA FINAL YEAR — Computer-applications student shipping real projects alongside the degree: a live platform, PHP apps and Laravel builds, all while grinding React XP."
+  };
+  var desc = document.getElementById('classDesc');
+  var classBtns = Array.prototype.slice.call(document.querySelectorAll('.class-btn'));
+  function selectClass(btn){
+    classBtns.forEach(function(b){ b.setAttribute('aria-pressed', b===btn ? 'true' : 'false'); });
+    desc.textContent = CLASSES[btn.getAttribute('data-class')] || '';
+  }
+  classBtns.forEach(function(b){ b.addEventListener('click', function(){ selectClass(b); }); });
+  selectClass(classBtns[0]);
+
+  /* ---- typed role line ---- */
+  var ROLES = ["FRONTEND DEVELOPER","FOUNDER — WBC · WEB BUILDERS COMMUNITY","JAVASCRIPT · HTML · CSS","REACT — CURRENTLY LEARNING"];
+  var typed = document.getElementById('typed');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduced){
+    var ri=0, ci=ROLES[0].length, deleting=false;
+    (function tick(){
+      var word = ROLES[ri];
+      if(!deleting){
+        ci++;
+        if(ci>=word.length){ ci=word.length; deleting=true; typed.textContent=word; return setTimeout(tick,2100); }
+      } else {
+        ci--;
+        if(ci<=0){ ci=0; deleting=false; ri=(ri+1)%ROLES.length; }
+      }
+      typed.textContent = ROLES[ri].slice(0,ci) || " ";
+      setTimeout(tick, deleting?26:52);
+    })();
+  }
+
+  /* ---- skill bars animate in ---- */
+  var fills = document.querySelectorAll('.bar i[data-fill]');
+  function fillBars(){ fills.forEach(function(f){ f.style.width = f.getAttribute('data-fill') + '%'; }); }
+  if('IntersectionObserver' in window && !reduced){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ fillBars(); io.disconnect(); } });
+    },{threshold:.25});
+    io.observe(document.getElementById('skills'));
+    /* safety: fill anyway if user jumps past */
+    setTimeout(fillBars, 4000);
+  } else { fillBars(); }
+
+  /* ---- mission filter ---- */
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var missions = Array.prototype.slice.call(document.querySelectorAll('.mission'));
+  filterBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filterBtns.forEach(function(b){ b.setAttribute('aria-pressed', b===btn ? 'true' : 'false'); });
+      var f = btn.getAttribute('data-filter');
+      missions.forEach(function(m){
+        m.hidden = !(f==='all' || m.getAttribute('data-status')===f);
+      });
+    });
+  });
+
+  /* ---- keyboard navigation: arrows move, Enter selects, 1-5 jump ---- */
+  function navItems(){
+    return Array.prototype.slice.call(document.querySelectorAll('[data-nav]'))
+      .filter(function(el){ return el.offsetParent !== null && !el.closest('[hidden]'); });
+  }
+  var SECTIONS = ['character','skills','missions','achievements','contact'];
+  document.addEventListener('keydown', function(e){
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if(tag==='INPUT' || tag==='TEXTAREA') return;
+
+    if(e.key>='1' && e.key<='5'){
+      var sec = document.getElementById(SECTIONS[Number(e.key)-1]);
+      if(sec){ e.preventDefault(); sec.scrollIntoView({behavior: reduced?'auto':'smooth'}); }
+      return;
+    }
+    var arrows = ['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'];
+    if(arrows.indexOf(e.key) !== -1){
+      var items = navItems();
+      if(!items.length) return;
+      e.preventDefault();
+      var idx = items.indexOf(document.activeElement);
+      var forward = (e.key==='ArrowRight' || e.key==='ArrowDown');
+      var next = idx===-1 ? items[0]
+               : items[(idx + (forward?1:-1) + items.length) % items.length];
+      next.focus();
+      next.scrollIntoView({block:'nearest', behavior: reduced?'auto':'smooth'});
+      return;
+    }
+    if(e.key==='Enter' && document.activeElement && document.activeElement.hasAttribute('data-nav')){
+      /* links/buttons handle Enter natively; ensure class/filter buttons fire */
+      if(document.activeElement.tagName==='BUTTON'){ e.preventDefault(); document.activeElement.click(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amit Pratap Singh — 3D World Portfolio</title>
+<meta name="description" content="Roam a 3D-style world to explore the projects of Amit Pratap Singh, Frontend Developer and founder of WBC — Web Builders Community.">
+<style>
+:root{
+  --bg:#0b1020; --panel:rgba(13,18,38,.88); --panel2:rgba(20,27,54,.92);
+  --line:rgba(148,184,255,.22); --text:#f2f6ff; --muted:#a9b8d8;
+  --cyan:#38e1ff; --violet:#9b6bff; --amber:#ffb340; --green:#3dffb0; --pink:#ff5d8f;
+  --popup-h:220px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+
+/* ---------- WORLD ---------- */
+.world-wrap{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#111a33}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(4,6,16,.5) 100%)}
+
+/* HUD */
+.hud{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:flex-start;gap:12px;padding:14px 16px;pointer-events:none}
+.hud>*{pointer-events:auto}
+.nameplate{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 16px 10px 12px;display:flex;gap:12px;align-items:center;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#08101f;background:linear-gradient(135deg,var(--cyan),var(--violet))}
+.nameplate h1{font-size:19px;line-height:1.15;letter-spacing:.2px;white-space:nowrap}
+.nameplate p{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.nameplate p b{color:var(--cyan);font-weight:700}
+.hud-mid{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.zone-pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:700;backdrop-filter:blur(10px);white-space:nowrap}
+.zone-pill span{color:var(--amber)}
+.progress{font-size:11px;color:var(--muted);background:rgba(13,18,38,.7);padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.progress b{color:var(--green)}
+.hud-links{display:flex;gap:8px}
+.hud-links a,.hud-links button{text-decoration:none;font-size:13px;font-weight:700;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--text);backdrop-filter:blur(10px);transition:.15s}
+.hud-links a:hover,.hud-links button:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px)}
+.hud-links .cta{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#08101f;border:none}
+.hud-links .cta:hover{color:#08101f;filter:brightness(1.1)}
+
+/* Minimap */
+.minimap-box{position:absolute;top:92px;right:16px;z-index:9;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.minimap-box figcaption{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:800;padding:0 2px 6px}
+#minimap{display:block;width:176px;height:118px;border-radius:8px}
+
+/* Controls hint */
+.hint{position:absolute;left:16px;bottom:16px;z-index:9;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:12.5px;color:var(--muted);backdrop-filter:blur(10px);line-height:1.9}
+.hint kbd{background:#232e55;border:1px solid #3a4a85;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-family:inherit;font-size:11.5px;color:var(--text);font-weight:700}
+.hint b{color:var(--text)}
+
+/* Project popup */
+.popup{position:absolute;right:16px;bottom:16px;z-index:11;width:min(372px,calc(100vw - 32px));background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.5);transform:translateY(16px);opacity:0;pointer-events:none;transition:.25s cubic-bezier(.2,.9,.3,1.2)}
+.popup.open{transform:none;opacity:1;pointer-events:auto}
+.popup::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;border-radius:20px 20px 0 0;background:var(--zone,var(--cyan))}
+.popup .kicker{font-size:10.5px;letter-spacing:2.2px;font-weight:900;color:var(--zone,var(--cyan));text-transform:uppercase}
+.popup h2{font-size:21px;line-height:1.2;margin:6px 0 8px;padding-right:28px}
+.popup p{font-size:13.5px;line-height:1.6;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.tags span{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(56,225,255,.1);border:1px solid rgba(56,225,255,.3);color:#bdefff}
+.popup-actions{display:flex;gap:8px;flex-wrap:wrap}
+.popup-actions a{text-decoration:none;font-size:13px;font-weight:800;padding:10px 16px;border-radius:11px;background:var(--zone,var(--cyan));color:#08101f}
+.popup-actions a.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.popup-close{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-size:15px;line-height:1}
+.popup-close:hover{color:#fff;border-color:var(--pink)}
+
+/* Joystick */
+.joystick{position:absolute;left:20px;bottom:24px;z-index:12;width:124px;height:124px;border-radius:50%;background:rgba(13,18,38,.55);border:1.5px solid var(--line);backdrop-filter:blur(6px);display:none;touch-action:none}
+.joystick::before,.joystick::after{content:"";position:absolute;background:rgba(148,184,255,.18)}
+.joystick::before{left:50%;top:10px;bottom:10px;width:1px}
+.joystick::after{top:50%;left:10px;right:10px;height:1px}
+.knob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 8px 22px rgba(0,0,0,.45);display:grid;place-items:center;color:#08101f;font-weight:900;font-size:18px;pointer-events:none}
+@media(pointer:coarse){.joystick{display:block}.hint{display:none}}
+.scroll-cue{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:8;font-size:11px;letter-spacing:2px;font-weight:800;color:rgba(220,232,255,.75);text-decoration:none;background:rgba(13,18,38,.6);border:1px solid var(--line);padding:7px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+
+/* ---------- FALLBACK / RECRUITER SECTION ---------- */
+main{background:radial-gradient(900px 500px at 15% 0%,rgba(155,107,255,.16),transparent 60%),radial-gradient(900px 500px at 90% 10%,rgba(56,225,255,.12),transparent 60%),var(--bg)}
+.section{max-width:1160px;margin:0 auto;padding:72px 22px 10px}
+.eyebrow{font-size:11px;letter-spacing:3px;font-weight:900;color:var(--cyan);text-transform:uppercase}
+.section h2{font-size:clamp(28px,4.5vw,42px);line-height:1.12;margin:10px 0 12px}
+.section .lead{color:var(--muted);font-size:16px;line-height:1.7;max-width:760px}
+.skills{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 6px}
+.skills span{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:700;font-size:14px}
+.skills span em{font-style:normal;color:var(--amber);font-size:12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-top:34px}
+.card{background:linear-gradient(180deg,rgba(26,35,70,.9),rgba(15,20,42,.95));border:1px solid var(--line);border-radius:20px;padding:24px;position:relative;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:var(--zone,var(--cyan))}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--zone,var(--cyan))}
+.card .icon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin-bottom:14px}
+.card .kicker{font-size:10.5px;letter-spacing:2.2px;font-weight:900;color:var(--zone,var(--cyan));text-transform:uppercase}
+.card h3{font-size:20px;margin:6px 0 8px;line-height:1.25}
+.card p{font-size:14px;line-height:1.65;color:var(--muted)}
+.card .tags{margin:14px 0 18px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.card-actions a,.card-actions button{text-decoration:none;font-size:13px;font-weight:800;padding:10px 15px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--text)}
+.card-actions a.primary{background:var(--zone,var(--cyan));color:#08101f;border:none}
+.card-actions button:hover,.card-actions a:hover{filter:brightness(1.15)}
+.contact{margin:56px auto 0;max-width:1160px;padding:0 22px 80px}
+.contact-box{border:1px solid var(--line);border-radius:24px;padding:38px;background:linear-gradient(135deg,rgba(56,225,255,.12),rgba(155,107,255,.14));text-align:center}
+.contact-box h2{font-size:clamp(24px,4vw,36px);margin-bottom:10px}
+.contact-box p{color:var(--muted);line-height:1.7;max-width:620px;margin:0 auto 24px}
+.contact-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.contact-links a{text-decoration:none;font-weight:800;font-size:14px;padding:13px 22px;border-radius:13px;border:1px solid var(--line);background:var(--panel)}
+.contact-links a.primary{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#08101f;border:none}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+footer a{color:var(--cyan);text-decoration:none}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:1150px){.hud-mid{display:none}}
+.hud-links{margin-left:auto}
+@media(max-width:640px){
+  .world-wrap{min-height:520px}
+  .hud{padding:10px}
+  .nameplate{padding:8px 12px 8px 8px;gap:9px;border-radius:14px}
+  .avatar{width:36px;height:36px;flex-basis:36px;font-size:14px;border-radius:10px}
+  .nameplate h1{font-size:15px}
+  .nameplate p{font-size:10.5px}
+  .hud-links{gap:6px;margin-left:auto}
+  .hud-links a,.hud-links button{font-size:12px;padding:9px 11px;border-radius:10px}
+  .hud-links .hide-m{display:none}
+  .minimap-box{top:74px;right:10px;padding:6px;border-radius:12px}
+  .minimap-box figcaption{display:none}
+  #minimap{width:112px;height:75px}
+  .popup{left:10px;right:10px;bottom:10px;width:auto;padding:15px;border-radius:18px}
+  .popup h2{font-size:18px}
+  .popup p{font-size:13px}
+  .scroll-cue{display:none}
+  .joystick{left:16px;bottom:20px;width:112px;height:112px;transition:bottom .25s}
+  body.popup-open .joystick{bottom:calc(var(--popup-h) + 26px)}
+  .section{padding:52px 18px 4px}
+  .grid{grid-template-columns:1fr}
+  .contact{padding:0 18px 56px}
+  .contact-box{padding:28px 20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.popup,.card{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= ROAMABLE WORLD ================= -->
+<header class="world-wrap" id="top" aria-label="Interactive 3D world portfolio">
+  <canvas id="world" aria-label="Top-down 3D world. Drive with W A S D or arrow keys, or use the touch joystick, to reach project buildings."></canvas>
+  <div class="vignette"></div>
+
+  <div class="hud">
+    <div class="nameplate">
+      <div class="avatar" aria-hidden="true">AP</div>
+      <div>
+        <h1>Amit Pratap Singh</h1>
+        <p><b>Frontend Developer</b> · Founder, WBC</p>
+      </div>
+    </div>
+    <div class="hud-mid">
+      <div class="zone-pill">📍 <span id="zoneName">Spawn Plaza</span></div>
+      <div class="progress">Zones discovered <b id="progress">1 / 9</b></div>
+    </div>
+    <nav class="hud-links" aria-label="Quick links">
+      <a class="hide-m" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub</a>
+      <a class="hide-m" href="https://www.linkedin.com/in/amit-pratap-singh47/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="#projects" class="cta">Projects ↓</a>
+    </nav>
+  </div>
+
+  <figure class="minimap-box" aria-label="Minimap">
+    <figcaption>MINIMAP</figcaption>
+    <canvas id="minimap" width="352" height="236"></canvas>
+  </figure>
+
+  <div class="hint" aria-hidden="true">
+    <b>Drive:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><br>
+    <b>Boost:</b> <kbd>Shift</kbd> &nbsp;·&nbsp; <b>Or click</b> anywhere to drive there<br>
+    Reach a glowing building to open its card
+  </div>
+
+  <article class="popup" id="popup" aria-live="polite">
+    <button class="popup-close" id="popupClose" aria-label="Close card">✕</button>
+    <div class="kicker" id="popupKicker"></div>
+    <h2 id="popupTitle"></h2>
+    <p id="popupText"></p>
+    <div class="tags" id="popupTags"></div>
+    <div class="popup-actions" id="popupActions"></div>
+  </article>
+
+  <div class="joystick" id="joystick" aria-label="Touch joystick to drive">
+    <div class="knob" id="knob">✥</div>
+  </div>
+
+  <a class="scroll-cue" href="#projects">▼ &nbsp;SCROLL FOR PROJECT LIST</a>
+</header>
+
+<!-- ================= RECRUITER-FRIENDLY LIST ================= -->
+<main id="projects">
+  <section class="section">
+    <div class="eyebrow">No driving required</div>
+    <h2>Projects, skills &amp; contact —<br>the straight list.</h2>
+    <p class="lead">I am Amit Pratap Singh, a Frontend Developer working with JavaScript, HTML and CSS, currently learning React, and the founder of <strong>WBC — Web Builders Community</strong>. Everything in the world above is listed here too, so you can review it in seconds. Tap <em>“Visit in world”</em> on any card to teleport there.</p>
+    <div class="skills" aria-label="Skills">
+      <span>JavaScript</span><span>HTML</span><span>CSS</span>
+      <span>React <em>· currently learning</em></span>
+      <span>PHP</span><span>Laravel</span><span>Git &amp; GitHub</span><span>AI Tools</span>
+    </div>
+    <div class="grid" id="projectGrid"></div>
+  </section>
+
+  <section class="contact">
+    <div class="contact-box">
+      <h2>Let’s build something.</h2>
+      <p>Open to frontend internships, freelance website work and collaborations through WBC — Web Builders Community. The fastest way to reach me is email or LinkedIn.</p>
+      <div class="contact-links">
+        <a class="primary" href="mailto:amitpratap112802@gmail.com">✉ amitpratap112802@gmail.com</a>
+        <a href="https://www.linkedin.com/in/amit-pratap-singh47/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © Amit Pratap Singh · Frontend Developer · Founder, WBC — Web Builders Community<br>
+  <a href="#top">↑ Back to the 3D world</a> · Built with vanilla HTML, CSS &amp; Canvas — no libraries.
+</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   V2 · 3D WORLD — single-file, vanilla, offline. No CDN.
+   Top-down / isometric roamable city. Drive the car into a
+   glowing zone to open that project's card.
+   ============================================================ */
+const WORLD = { w: 2400, h: 1600 };
+const GH = "https://github.com/amitpratap112802-code";
+const LI = "https://www.linkedin.com/in/amit-pratap-singh47/";
+
+const ZONES = [
+  { id:"about", x:1200, y:800, icon:"🏛️", color:"#ffb340", roof:"#ffb340", wall:"#8a5a17",
+    kicker:"Spawn Plaza · About", title:"Amit Pratap Singh",
+    text:"Frontend Developer — JavaScript, HTML, CSS and AI tools, with React currently in progress. Founder of WBC, the Web Builders Community. Drive to any glowing building in this city to explore a project, or scroll down for the plain list.",
+    tags:["JavaScript","HTML","CSS","React · learning","AI Tools"],
+    links:[["GitHub",GH],["LinkedIn",LI]] },
+  { id:"wbc", x:480, y:400, icon:"🌐", color:"#38e1ff", roof:"#1fb6d9", wall:"#0e5d75",
+    kicker:"Flagship Project · Founder", title:"WBC — THE WEB THAT THINKS",
+    text:"The Web Builders Community platform: learners build real websites with AI mentors instead of watching video lessons — each module pairs a mentor with a starter project the learner makes their own. I founded WBC and built its web platform.",
+    tags:["JavaScript","HTML","CSS","AI Mentors","Community"],
+    links:[["GitHub profile",GH]] },
+  { id:"skills", x:1200, y:340, icon:"🛠️", color:"#3dffb0", roof:"#22c98a", wall:"#0f6b4a",
+    kicker:"Skills Tower", title:"What I build with",
+    text:"Core frontend craft — JavaScript, HTML and CSS — plus AI tools in my daily workflow. React is what I am currently learning and practising. On the backend side I have built projects with PHP and Laravel.",
+    tags:["JavaScript","HTML","CSS","React · learning","PHP","Laravel","Git & GitHub"],
+    links:[["See projects ↓","#projects"]] },
+  { id:"whisper", x:1920, y:400, icon:"💬", color:"#9b6bff", roof:"#7c4dff", wall:"#45248f",
+    kicker:"Project · PHP Chat App", title:"WHISPER — PHP Chat",
+    text:"A real-time-feel chat application built with PHP, SQLite (PDO) and AJAX polling — messages, users and a clean chat UI, packaged as a VS Code-ready project.",
+    tags:["PHP","SQLite","PDO","AJAX","JavaScript"],
+    links:[["View on GitHub",GH+"/whisper-php-chat"]] },
+  { id:"insta", x:480, y:820, icon:"📸", color:"#ff5d8f", roof:"#e8437c", wall:"#7d2145",
+    kicker:"Project · PHP Clone", title:"Instagram Clone (PHP)",
+    text:"A social-media clone rebuilt in PHP — feed, posts, profiles and interactions — built to understand how a photo-sharing product works under the hood.",
+    tags:["PHP","MySQL-style data","HTML","CSS","JavaScript"],
+    links:[["View on GitHub",GH+"/instagram-clone-php"]] },
+  { id:"dashboard", x:1920, y:820, icon:"📊", color:"#4da3ff", roof:"#2f7fe0", wall:"#174a85",
+    kicker:"Project · Laravel", title:"Laravel Dashboard",
+    text:"An admin-style dashboard built with Laravel — structured routes, views and components, delivered as a runnable VS Code project with setup instructions.",
+    tags:["Laravel","PHP","Blade","CSS"],
+    links:[["View on GitHub",GH+"/laravel-frontend-demo"]] },
+  { id:"ecommerce", x:480, y:1240, icon:"🛒", color:"#ff8a3d", roof:"#f06f1d", wall:"#8a3d0c",
+    kicker:"Project · Laravel E-commerce", title:"AP Store — Laravel E-commerce",
+    text:"A full e-commerce store built with Laravel: product catalogue, cart and checkout flow, database migrations and a Windows setup script so it runs locally in VS Code.",
+    tags:["Laravel","PHP","E-commerce","Database"],
+    links:[["View on GitHub",GH+"/laravel-ecommerce"]] },
+  { id:"contact", x:1200, y:1260, icon:"✉️", color:"#ffd93d", roof:"#e8c51f", wall:"#7a6410",
+    kicker:"Contact Tower", title:"Get in touch",
+    text:"Open to frontend internships, freelance website work and WBC collaborations. Email is fastest; LinkedIn and GitHub are one tap away.",
+    tags:["Internships","Freelance","Collaboration"],
+    links:[["Email me","mailto:amitpratap112802@gmail.com"],["LinkedIn",LI]] },
+  { id:"github", x:1920, y:1240, icon:"🐙", color:"#c9d6ff", roof:"#8fa5d9", wall:"#3d4c75",
+    kicker:"Open Source · GitHub", title:"Code on GitHub",
+    text:"All of these projects — WBC work, the PHP apps and the Laravel builds — live on my GitHub, organised as VS Code-ready repositories.",
+    tags:["GitHub","Open source","VS Code"],
+    links:[["github.com/amitpratap112802-code",GH]] },
+];
+const PROJECT_IDS = ["wbc","whisper","insta","dashboard","ecommerce"];
+const BUILDING = { w: 216, h: 134 };           // footprint of every zone building
+const ZONE_R = 235;                            // trigger radius from zone centre
+
+/* ---------- canvas setup ---------- */
+const canvas = document.getElementById("world");
+const ctx = canvas.getContext("2d");
+const mini = document.getElementById("minimap");
+const mctx = mini.getContext("2d");
+let view = { w: 0, h: 0, scale: 1, dpr: 1 };
+
+function resize(){
+  const r = canvas.parentElement.getBoundingClientRect();
+  view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.w = r.width; view.h = r.height;
+  canvas.width = Math.round(r.width * view.dpr);
+  canvas.height = Math.round(r.height * view.dpr);
+  view.scale = Math.max(0.6, Math.min(1.05, Math.min(r.width / 1150, r.height / 800)));
+}
+window.addEventListener("resize", resize);
+
+/* ---------- player & input ---------- */
+const player = { x: 1200, y: 990, vx: 0, vy: 0, angle: -Math.PI / 2, r: 24 };
+const camera = { x: player.x, y: player.y };
+const keys = new Set();
+let joy = { x: 0, y: 0, active: false };
+let driveTarget = null;
+let activeZone = null, suppressedZone = null;
+const visited = new Set();
+
+window.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k) && window.scrollY < window.innerHeight * 0.6) e.preventDefault();
+  keys.add(k); driveTarget = null;
+});
+window.addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
+window.addEventListener("blur", () => keys.clear());
+
+canvas.addEventListener("pointerdown", e => {
+  const r = canvas.getBoundingClientRect();
+  driveTarget = {
+    x: camera.x + (e.clientX - r.left - view.w / 2) / view.scale,
+    y: camera.y + (e.clientY - r.top - view.h / 2) / view.scale
+  };
+});
+
+/* joystick */
+const joyEl = document.getElementById("joystick");
+const knob = document.getElementById("knob");
+function joyMove(e){
+  const r = joyEl.getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const max = r.width / 2 - 8, d = Math.hypot(dx, dy);
+  if (d > max){ dx *= max / d; dy *= max / d; }
+  knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  joy.x = dx / max; joy.y = dy / max; joy.active = Math.hypot(joy.x, joy.y) > 0.12;
+  if (joy.active) driveTarget = null;
+}
+function joyEnd(){ joy = { x:0, y:0, active:false }; knob.style.transform = "translate(-50%,-50%)"; }
+joyEl.addEventListener("pointerdown", e => { try{ joyEl.setPointerCapture(e.pointerId); }catch(_){} joyMove(e); });
+joyEl.addEventListener("pointermove", e => { if (e.buttons) joyMove(e); });
+joyEl.addEventListener("pointerup", joyEnd);
+joyEl.addEventListener("pointercancel", joyEnd);
+
+/* ---------- popup / HUD ---------- */
+const popup = document.getElementById("popup");
+const $ = id => document.getElementById(id);
+function openPopup(zone){
+  activeZone = zone;
+  visited.add(zone.id);
+  $("progress").textContent = visited.size + " / " + ZONES.length;
+  $("zoneName").textContent = zone.title;
+  popup.style.setProperty("--zone", zone.color);
+  $("popupKicker").textContent = zone.icon + "  " + zone.kicker;
+  $("popupTitle").textContent = zone.title;
+  $("popupText").textContent = zone.text;
+  $("popupTags").innerHTML = zone.tags.map(t => `<span>${t}</span>`).join("");
+  $("popupActions").innerHTML = zone.links.map(([label, href], i) =>
+    `<a class="${i ? "ghost" : ""}" href="${href}" ${href.startsWith("http") ? 'target="_blank" rel="noopener"' : ""}>${label}</a>`).join("");
+  popup.classList.add("open");
+  document.body.classList.add("popup-open");
+  requestAnimationFrame(() => document.documentElement.style.setProperty("--popup-h", popup.offsetHeight + "px"));
+}
+function closePopup(suppress){
+  if (suppress && activeZone) suppressedZone = activeZone.id;
+  activeZone = null;
+  popup.classList.remove("open");
+  document.body.classList.remove("popup-open");
+  $("zoneName").textContent = "Roaming the city…";
+}
+$("popupClose").addEventListener("click", () => closePopup(true));
+
+function teleportTo(zone){
+  player.x = zone.x; player.y = Math.min(zone.y + 205, WORLD.h - 60);
+  player.vx = player.vy = 0; player.angle = -Math.PI / 2;
+  camera.x = player.x; camera.y = player.y;
+  suppressedZone = null; driveTarget = null;
+  document.getElementById("top").scrollIntoView({ behavior: "smooth" });
+}
+
+/* ---------- fallback project cards (built from same data) ---------- */
+$("projectGrid").innerHTML = PROJECT_IDS.map(id => {
+  const z = ZONES.find(v => v.id === id);
+  return `<article class="card" style="--zone:${z.color}">
+    <div class="icon" aria-hidden="true">${z.icon}</div>
+    <div class="kicker">${z.kicker}</div>
+    <h3>${z.title}</h3><p>${z.text}</p>
+    <div class="tags">${z.tags.map(t => `<span>${t}</span>`).join("")}</div>
+    <div class="card-actions">
+      ${z.links.map(([l,h]) => `<a class="primary" href="${h}" target="_blank" rel="noopener">${l}</a>`).join("")}
+      <button type="button" data-visit="${z.id}">🚗 Visit in world</button>
+    </div></article>`;
+}).join("");
+document.querySelectorAll("[data-visit]").forEach(btn =>
+  btn.addEventListener("click", () => teleportTo(ZONES.find(z => z.id === btn.dataset.visit))));
+
+/* ---------- deterministic scenery ---------- */
+function seeded(n){ let s = n; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const rand = seeded(47);
+const trees = [], lamps = [], stars = [];
+function blocked(x, y, pad){
+  if (Math.abs(x - 1200) < 130 + pad || Math.abs(y - 800) < 130 + pad) return true;      // roads
+  return ZONES.some(z => Math.abs(x - z.x) < BUILDING.w/2 + pad && Math.abs(y - z.y) < BUILDING.h/2 + pad + 40);
+}
+for (let i = 0; i < 260 && trees.length < 150; i++){
+  const x = 60 + rand() * (WORLD.w - 120), y = 60 + rand() * (WORLD.h - 120);
+  if (!blocked(x, y, 46)) trees.push({ x, y, s: 0.7 + rand() * 0.8, hue: rand() });
+}
+for (let x = 140; x < WORLD.w; x += 200){ lamps.push({x, y: 706}); lamps.push({x, y: 894}); }
+for (let y = 140; y < WORLD.h; y += 200){ lamps.push({x: 1106, y}); lamps.push({x: 1294, y}); }
+for (let i = 0; i < 90; i++) stars.push({ x: rand() * WORLD.w, y: rand() * WORLD.h, r: rand() * 1.8 + .5, p: rand() * 6.28 });
+
+/* ---------- movement & collision ---------- */
+function collide(){
+  player.x = Math.max(40, Math.min(WORLD.w - 40, player.x));
+  player.y = Math.max(40, Math.min(WORLD.h - 40, player.y));
+  for (const z of ZONES){                                     // circle vs building AABB
+    const hw = BUILDING.w / 2, hh = BUILDING.h / 2;
+    const cx = Math.max(z.x - hw, Math.min(z.x + hw, player.x));
+    const cy = Math.max(z.y - hh, Math.min(z.y + hh, player.y));
+    const dx = player.x - cx, dy = player.y - cy, d = Math.hypot(dx, dy);
+    if (d < player.r){
+      if (d === 0){ player.y = z.y + hh + player.r; }
+      else { player.x = cx + dx / d * player.r; player.y = cy + dy / d * player.r; }
+    }
+  }
+}
+function step(dt){
+  let ix = 0, iy = 0;
+  if (keys.has("a") || keys.has("arrowleft")) ix -= 1;
+  if (keys.has("d") || keys.has("arrowright")) ix += 1;
+  if (keys.has("w") || keys.has("arrowup")) iy -= 1;
+  if (keys.has("s") || keys.has("arrowdown")) iy += 1;
+  if (joy.active){ ix = joy.x; iy = joy.y; }
+  if (!ix && !iy && driveTarget){
+    const dx = driveTarget.x - player.x, dy = driveTarget.y - player.y, d = Math.hypot(dx, dy);
+    if (d < 26) driveTarget = null; else { ix = dx / d; iy = dy / d; }
+  }
+  const boost = (keys.has("shift")) ? 1.65 : 1;
+  const SPEED = 335 * boost, ACCEL = 7;
+  const m = Math.hypot(ix, iy) || 1;
+  const tx = ix ? ix / m * SPEED * Math.min(1, Math.hypot(ix, iy)) : 0;
+  const ty = iy ? iy / m * SPEED * Math.min(1, Math.hypot(ix, iy)) : 0;
+  player.vx += (tx - player.vx) * Math.min(1, ACCEL * dt);
+  player.vy += (ty - player.vy) * Math.min(1, ACCEL * dt);
+  player.x += player.vx * dt; player.y += player.vy * dt;
+  collide();
+  const sp = Math.hypot(player.vx, player.vy);
+  if (sp > 18){
+    const target = Math.atan2(player.vy, player.vx);
+    let diff = target - player.angle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    player.angle += diff * Math.min(1, 10 * dt);
+  }
+  /* camera follow, clamped to world */
+  camera.x += (player.x - camera.x) * Math.min(1, 4.5 * dt);
+  camera.y += (player.y - camera.y) * Math.min(1, 4.5 * dt);
+  const hw = view.w / view.scale / 2, hh = view.h / view.scale / 2;
+  camera.x = hw * 2 >= WORLD.w ? WORLD.w / 2 : Math.max(hw, Math.min(WORLD.w - hw, camera.x));
+  camera.y = hh * 2 >= WORLD.h ? WORLD.h / 2 : Math.max(hh, Math.min(WORLD.h - hh, camera.y));
+
+  /* zone proximity */
+  let nearest = null, nd = 1e9;
+  for (const z of ZONES){
+    const d = Math.hypot(player.x - z.x, player.y - z.y);
+    if (d < nd){ nd = d; nearest = z; }
+  }
+  if (nearest && nd < ZONE_R){
+    if (suppressedZone && suppressedZone !== nearest.id) suppressedZone = null;
+    if ((!activeZone || activeZone.id !== nearest.id) && suppressedZone !== nearest.id) openPopup(nearest);
+  } else {
+    suppressedZone = null;
+    if (activeZone) closePopup(false);
+  }
+  return sp;
+}
+
+/* ---------- drawing helpers ---------- */
+function rr(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function shade(hex, f){
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, (n >> 16) * f), g = Math.min(255, (n >> 8 & 255) * f), b = Math.min(255, (n & 255) * f);
+  return `rgb(${r|0},${g|0},${b|0})`;
+}
+
+function drawGround(t){
+  ctx.fillStyle = "#141d38"; ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  const tile = 100;
+  for (let x = 0; x < WORLD.w / tile; x++) for (let y = 0; y < WORLD.h / tile; y++){
+    if ((x + y) % 2) continue;
+    ctx.fillStyle = "rgba(90,140,255,.05)";
+    ctx.fillRect(x * tile, y * tile, tile, tile);
+  }
+  /* parks */
+  ctx.fillStyle = "rgba(46,204,150,.13)";
+  [[180,180,600,440],[1620,180,600,440],[180,980,600,440],[1620,980,600,440],[900,90,600,420],[900,1090,600,420]]
+    .forEach(([x,y,w,h]) => { rr(x, y, w, h, 36); ctx.fill(); });
+  /* roads */
+  ctx.fillStyle = "#232c4d";
+  ctx.fillRect(1120, 0, 160, WORLD.h); ctx.fillRect(0, 720, WORLD.w, 160);
+  ctx.strokeStyle = "rgba(148,184,255,.35)"; ctx.lineWidth = 3;
+  [[1120,0,1120,WORLD.h],[1280,0,1280,WORLD.h],[0,720,WORLD.w,720],[0,880,WORLD.w,880]]
+    .forEach(([a,b,c,d]) => { ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.stroke(); });
+  ctx.strokeStyle = "rgba(255,217,61,.75)"; ctx.lineWidth = 5; ctx.setLineDash([34, 30]);
+  ctx.beginPath(); ctx.moveTo(1200, 0); ctx.lineTo(1200, WORLD.h); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 800); ctx.lineTo(WORLD.w, 800); ctx.stroke();
+  ctx.setLineDash([]);
+  /* plaza */
+  const g = ctx.createRadialGradient(1200, 800, 30, 1200, 800, 260);
+  g.addColorStop(0, "rgba(255,179,64,.28)"); g.addColorStop(1, "rgba(255,179,64,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(1200, 800, 260, 0, 6.29); ctx.fill();
+  /* fireflies */
+  for (const s of stars){
+    ctx.fillStyle = `rgba(160,230,255,${.25 + .35 * Math.abs(Math.sin(t / 900 + s.p))})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y + Math.sin(t / 1400 + s.p) * 8, s.r, 0, 6.29); ctx.fill();
+  }
+  /* lamps */
+  for (const l of lamps){
+    const lg = ctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, 46);
+    lg.addColorStop(0, "rgba(255,220,130,.5)"); lg.addColorStop(1, "rgba(255,220,130,0)");
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(l.x, l.y, 46, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.arc(l.x, l.y, 4, 0, 6.29); ctx.fill();
+  }
+  /* drive target marker */
+  if (driveTarget){
+    ctx.strokeStyle = "#38e1ff"; ctx.lineWidth = 3;
+    const r = 16 + Math.sin(t / 160) * 4;
+    ctx.beginPath(); ctx.arc(driveTarget.x, driveTarget.y, r, 0, 6.29); ctx.stroke();
+    ctx.beginPath(); ctx.arc(driveTarget.x, driveTarget.y, 4, 0, 6.29); ctx.fillStyle = "#38e1ff"; ctx.fill();
+  }
+}
+
+function drawTree(tr){
+  ctx.fillStyle = "rgba(0,0,0,.3)";
+  ctx.beginPath(); ctx.ellipse(tr.x + 6, tr.y + 10, 20 * tr.s, 9 * tr.s, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#5a4030"; ctx.fillRect(tr.x - 3 * tr.s, tr.y, 6 * tr.s, 14 * tr.s);
+  const greens = ["#1e9e6a", "#27b97e", "#17875a"];
+  ctx.fillStyle = greens[(tr.hue * 3) | 0];
+  ctx.beginPath(); ctx.arc(tr.x, tr.y - 14 * tr.s, 21 * tr.s, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.14)";
+  ctx.beginPath(); ctx.arc(tr.x - 7 * tr.s, tr.y - 22 * tr.s, 10 * tr.s, 0, 6.29); ctx.fill();
+}
+
+function drawBuilding(z, t){
+  const w = BUILDING.w, h = BUILDING.h, lift = 60;               // isometric extrusion
+  const x = z.x - w / 2, y = z.y - h / 2;
+  const tx = x - lift * .38, ty = y - lift;                      // roof offset
+  const isActive = activeZone && activeZone.id === z.id;
+  /* zone ring */
+  ctx.save();
+  ctx.strokeStyle = z.color; ctx.globalAlpha = isActive ? .95 : .45;
+  ctx.lineWidth = isActive ? 4 : 2.5; ctx.setLineDash([16, 12]); ctx.lineDashOffset = -t / 28;
+  ctx.beginPath(); ctx.ellipse(z.x, z.y + 26, 168, 118, 0, 0, 6.29); ctx.stroke();
+  ctx.restore();
+  /* shadow */
+  ctx.fillStyle = "rgba(0,0,0,.38)";
+  ctx.beginPath(); ctx.ellipse(z.x + 22, z.y + h / 2 + 16, w * .58, 30, 0, 0, 6.29); ctx.fill();
+  /* south + east walls */
+  ctx.fillStyle = shade(z.wall, 1.25);
+  ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(tx + w, ty + h); ctx.lineTo(tx, ty + h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = shade(z.wall, .8);
+  ctx.beginPath(); ctx.moveTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(tx + w, ty + h); ctx.lineTo(tx + w, ty); ctx.closePath(); ctx.fill();
+  /* windows on south wall */
+  for (let rI = 0; rI < 3; rI++) for (let cI = 0; cI < 5; cI++){
+    const wx = x + 20 + cI * 40 - (rI * lift * .38) / 3, wy = y + h - 22 - rI * 21;
+    ctx.fillStyle = (rI * 5 + cI + z.x) % 3 ? "rgba(255,233,168,.9)" : "rgba(140,200,255,.55)";
+    ctx.fillRect(wx, wy, 19, 11);
+  }
+  /* door */
+  ctx.fillStyle = "#0d1428"; rr(z.x - 19, y + h - 46, 38, 46, 8); ctx.fill();
+  ctx.strokeStyle = z.color; ctx.lineWidth = 2.5; ctx.stroke();
+  /* roof */
+  const rg = ctx.createLinearGradient(tx, ty, tx + w, ty + h);
+  rg.addColorStop(0, shade(z.roof, 1.25)); rg.addColorStop(1, shade(z.roof, .85));
+  ctx.fillStyle = rg; rr(tx, ty, w, h, 16); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "rgba(10,15,34,.22)"; rr(tx + 14, ty + 12, w - 28, h - 24, 12); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1.6; ctx.stroke();
+  /* rooftop units */
+  ctx.fillStyle = "rgba(10,15,34,.35)";
+  rr(tx + 22, ty + 20, 34, 24, 5); ctx.fill();
+  rr(tx + w - 56, ty + h - 44, 34, 24, 5); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 1.4;
+  rr(tx + 22, ty + 20, 34, 24, 5); ctx.stroke();
+  rr(tx + w - 56, ty + h - 44, 34, 24, 5); ctx.stroke();
+  /* rooftop icon badge */
+  ctx.fillStyle = "rgba(10,15,34,.82)";
+  ctx.beginPath(); ctx.arc(tx + w / 2, ty + h / 2, 37, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.font = "42px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(z.icon, tx + w / 2, ty + h / 2 + 3);
+  /* floating label */
+  const label = z.title.length > 30 ? z.title.split("—")[0].trim() : z.title;
+  ctx.font = "800 21px Inter, system-ui, sans-serif";
+  const lw = ctx.measureText(label).width + 34, ly = ty - 46 + Math.sin(t / 700 + z.x) * 3;
+  ctx.fillStyle = isActive ? z.color : "rgba(10,15,34,.88)";
+  rr(z.x - lw / 2 - 14, ly, lw, 36, 18); ctx.fill();
+  ctx.strokeStyle = z.color; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = isActive ? "#08101f" : "#f2f6ff";
+  ctx.fillText(label, z.x - 14, ly + 19);
+  if (visited.has(z.id)){
+    ctx.fillStyle = "#3dffb0"; ctx.beginPath();
+    ctx.arc(z.x + lw / 2 - 14, ly, 11, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#08101f"; ctx.font = "900 13px system-ui"; ctx.fillText("✓", z.x + lw / 2 - 14, ly + 1);
+  }
+}
+
+function drawPlayer(t, speed){
+  ctx.save(); ctx.translate(player.x, player.y);
+  ctx.fillStyle = "rgba(0,0,0,.42)";
+  ctx.beginPath(); ctx.ellipse(5, 12, 40, 17, 0, 0, 6.29); ctx.fill();
+  ctx.rotate(player.angle);
+  if (speed > 30){                                              /* headlight cone */
+    const hg = ctx.createLinearGradient(34, 0, 150, 0);
+    hg.addColorStop(0, "rgba(255,240,180,.4)"); hg.addColorStop(1, "rgba(255,240,180,0)");
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.moveTo(34, -12); ctx.lineTo(150, -44); ctx.lineTo(150, 44); ctx.lineTo(34, 12); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = "#10162c";                                    /* wheels */
+  [[-24,-24],[16,-24],[-24,15],[16,15]].forEach(([x,y]) => { rr(x, y, 18, 10, 4); ctx.fill(); });
+  const bg = ctx.createLinearGradient(-38, -22, 38, 22);        /* body */
+  bg.addColorStop(0, "#38e1ff"); bg.addColorStop(1, "#9b6bff");
+  ctx.fillStyle = bg; rr(-38, -22, 76, 44, 16); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#13203f"; rr(-16, -17, 34, 34, 10); ctx.fill();   /* cabin */
+  ctx.fillStyle = "rgba(160,225,255,.85)"; rr(4, -15, 12, 30, 6); ctx.fill();
+  ctx.fillStyle = "#fff6c9";                                    /* headlights */
+  ctx.beginPath(); ctx.arc(36, -13, 5, 0, 6.29); ctx.arc(36, 13, 5, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#ff5d6c";
+  ctx.beginPath(); ctx.arc(-37, -13, 4, 0, 6.29); ctx.arc(-37, 13, 4, 0, 6.29); ctx.fill();
+  ctx.restore();
+  /* name tag */
+  ctx.font = "900 15px Inter, system-ui, sans-serif"; ctx.textAlign = "center";
+  const tw = ctx.measureText("AMIT").width + 22;
+  ctx.fillStyle = "rgba(10,15,34,.88)"; rr(player.x - tw / 2, player.y - 66 + Math.sin(t / 400) * 2, tw, 26, 13); ctx.fill();
+  ctx.strokeStyle = "#38e1ff"; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.fillText("AMIT", player.x, player.y - 48 + Math.sin(t / 400) * 2);
+}
+
+function drawMinimap(t){
+  const W = mini.width, H = mini.height, sx = W / WORLD.w, sy = H / WORLD.h;
+  mctx.fillStyle = "#131c36"; mctx.fillRect(0, 0, W, H);
+  mctx.fillStyle = "#26335c";
+  mctx.fillRect(1120 * sx, 0, 160 * sx, H); mctx.fillRect(0, 720 * sy, W, 160 * sy);
+  for (const z of ZONES){
+    mctx.fillStyle = z.color;
+    mctx.beginPath(); mctx.arc(z.x * sx, z.y * sy, activeZone && activeZone.id === z.id ? 9 : 6.5, 0, 6.29); mctx.fill();
+    if (visited.has(z.id)){ mctx.strokeStyle = "#3dffb0"; mctx.lineWidth = 2.4; mctx.stroke(); }
+  }
+  const vw = view.w / view.scale * sx, vh = view.h / view.scale * sy;
+  mctx.strokeStyle = "rgba(220,235,255,.5)"; mctx.lineWidth = 1.6;
+  mctx.strokeRect(camera.x * sx - vw / 2, camera.y * sy - vh / 2, vw, vh);
+  mctx.fillStyle = "#fff";
+  mctx.beginPath(); mctx.arc(player.x * sx, player.y * sy, 5 + Math.sin(t / 220) * 1.4, 0, 6.29); mctx.fill();
+  mctx.strokeStyle = "#38e1ff"; mctx.lineWidth = 2.4; mctx.stroke();
+}
+
+/* ---------- main loop ---------- */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const speed = step(dt);
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.fillStyle = "#0e1730"; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.translate(view.w / 2, view.h / 2);
+  ctx.scale(view.scale, view.scale);
+  ctx.translate(-camera.x, -camera.y);
+  drawGround(now);
+  const drawables = [
+    ...trees.map(tr => ({ y: tr.y, fn: () => drawTree(tr) })),
+    ...ZONES.map(z => ({ y: z.y + BUILDING.h / 2, fn: () => drawBuilding(z, now) })),
+    { y: player.y + 20, fn: () => drawPlayer(now, speed) }
+  ].sort((a, b) => a.y - b.y);
+  drawables.forEach(d => d.fn());
+  drawMinimap(now);
+  requestAnimationFrame(frame);
+}
+resize();
+camera.x = player.x; camera.y = player.y;
+requestAnimationFrame(frame);
+
+/* exposed for automated movement tests */
+window.__world = { player, camera, ZONES, keys, teleportTo,
+  state: () => ({ x: player.x, y: player.y, zone: activeZone && activeZone.id, visited: [...visited] }) };
+</script>
+</body>
+</html>
