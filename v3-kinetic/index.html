@@ -132,11 +132,58 @@ img{image-rendering:auto}
 .totop{position:fixed;right:18px;bottom:18px;z-index:55;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:rgba(23,17,19,.9);color:var(--cream);font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:.3s}
 .totop.show{opacity:1;pointer-events:auto}
 @media(max-width:760px){.wbcband{margin:0 14px;padding:34px 22px;border-radius:24px}.ticker{flex-wrap:wrap}}
+
+/* v3 best additions */
+:root{--accent:#e11d3f;--accent2:#ff3b57}
+body[data-accent="cyan"]{--crimson:#0891b2;--crimson2:#22d3ee;--accent:#0891b2;--accent2:#22d3ee}
+body[data-accent="gold"]{--crimson:#b45309;--crimson2:#f59e0b;--accent:#b45309;--accent2:#f59e0b}
+#heroFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.85}
+.hero>*:not(#heroFx){position:relative;z-index:2}
+.hero-spot{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(520px circle at var(--mx,80%) var(--my,20%),color-mix(in srgb,var(--accent2) 26%,transparent),transparent 62%);transition:background .15s}
+#cursorGlow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:1;transform:translate(-50%,-50%);background:radial-gradient(circle,color-mix(in srgb,var(--accent2) 16%,transparent),transparent 65%);mix-blend-mode:screen;left:-400px;top:-400px}
+.statusbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.statusbar .pill{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.04)}
+.statusbar b{color:var(--cream)} .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:7px;animation:pulse 1.8s infinite}
+.accent-switch{display:flex;gap:8px;align-items:center}
+.accent-switch button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.accent-switch button[aria-pressed="true"]{border-color:#fff;transform:scale(1.12)}
+.sw-crimson{background:#e11d3f}.sw-cyan{background:#22d3ee}.sw-gold{background:#f59e0b}
+.navdots{position:fixed;right:18px;left:auto;bottom:auto;top:50%;transform:translateY(-50%);z-index:56;display:grid;gap:12px;background:none;border:0;padding:0;backdrop-filter:none;box-shadow:none;width:auto;justify-content:center}
+.navdots a{width:11px;height:11px;border-radius:50%;border:1px solid var(--muted);display:block;position:relative}
+.navdots a.active{background:var(--accent2);border-color:var(--accent2);box-shadow:0 0 14px var(--accent2)}
+.navdots a span{position:absolute;right:20px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:0;transition:.2s}
+.navdots a:hover span,.navdots a.active span{opacity:1}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.filters button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;letter-spacing:.06em}
+.filters button.active,.filters button:hover{background:var(--crimson);color:#fff;border-color:var(--crimson)}
+.card.hide{display:none}
+.timeline{margin-top:40px;border-left:2px solid var(--line);display:grid;gap:0}
+.tl{position:relative;padding:0 0 34px 34px}
+.tl:before{content:"";position:absolute;left:-9px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--accent2)}
+.tl time{color:var(--accent2);font-weight:900;letter-spacing:.16em;text-transform:uppercase;font-size:12px}
+.tl h3{font-size:24px;margin:7px 0 6px}.tl p{color:var(--muted);max-width:720px}
+.faq{display:grid;gap:12px;margin-top:36px;max-width:900px}
+.faq details{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:20px 22px}
+.faq summary{cursor:pointer;font-weight:900;font-size:18px;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";float:right;color:var(--accent2);font-size:24px}
+.faq details[open] summary:after{content:"–"}
+.faq p{color:var(--muted);margin-top:12px}
+.contact-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px;max-width:760px}
+.contact-form label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:900;display:grid;gap:8px}
+.contact-form .full{grid-column:1/-1}
+.contact-form input,.contact-form textarea,.contact-form select{width:100%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.18);color:#fff;border-radius:14px;padding:14px 16px;font:inherit}
+.contact-form input::placeholder,.contact-form textarea::placeholder{color:rgba(255,255,255,.65)}
+.contact-form .err{color:#fff;background:rgba(0,0,0,.28);border-radius:10px;padding:10px 14px;display:none;font-weight:700}
+.contact-form .err.show{display:block}
+.kbd-hint{margin-top:26px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+kbd{border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:3px 8px;background:var(--panel);color:var(--cream);font-family:inherit;font-weight:800}
+@media(max-width:760px){.navdots{display:none}.contact-form{grid-template-columns:1fr}#cursorGlow{display:none}}
 </style></head>
-<body><div class="progress" id="progress"></div>
+<body><div class="progress" id="progress"></div><div id="cursorGlow" aria-hidden="true"></div><nav class="navdots" aria-label="Section navigation"><a href="#top" data-dot="top"><span>Home</span></a><a href="#about" data-dot="about"><span>About</span></a><a href="#play" data-dot="play"><span>Play</span></a><a href="#work" data-dot="work"><span>Work</span></a><a href="#journey" data-dot="journey"><span>Journey</span></a><a href="#contact" data-dot="contact"><span>Contact</span></a></nav>
 <nav><a class="logo" href="#top">APS<b>.</b></a><div class="navlinks"><a href="#about">About</a><a href="#play">Play</a><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></div></nav>
 
-<header class="hero" id="top">
+<header class="hero" id="top"><canvas id="heroFx" aria-hidden="true"></canvas><div class="hero-spot" id="heroSpot"></div>
 <p class="eyebrow">Frontend Developer · Founder, WBC</p>
 <h1 id="heroTitle" aria-label="Amit Pratap Singh">
 <span class="line" data-text="AMIT"></span>
@@ -152,6 +199,8 @@ img{image-rendering:auto}
 <a class="btn magnetic" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a>
 <a class="btn magnetic" href="https://www.linkedin.com/in/amit-pratap-singh47/" target="_blank" rel="noopener">LinkedIn ↗</a>
 </div>
+<div class="statusbar"><span class="pill"><span class="live-dot"></span><b>Available</b> for internships &amp; clients</span><span class="pill">Kanpur, India · <b id="istClock">--:--:-- IST</b></span><span class="pill accent-switch" aria-label="Accent theme">Accent <button type="button" class="sw-crimson" data-accent-btn="crimson" aria-label="Crimson accent" aria-pressed="true"></button><button type="button" class="sw-cyan" data-accent-btn="cyan" aria-label="Cyan accent" aria-pressed="false"></button><button type="button" class="sw-gold" data-accent-btn="gold" aria-label="Gold accent" aria-pressed="false"></button></span></div>
+<div class="kbd-hint"><span>Shortcuts</span><kbd>1</kbd> About <kbd>2</kbd> Play <kbd>3</kbd> Work <kbd>4</kbd> Journey <kbd>5</kbd> Contact <kbd>T</kbd> Theme</div>
 <div class="scrollind"><span class="mouse"></span><span>Scroll — the type moves with you</span></div>
 </header>
 
@@ -192,12 +241,13 @@ img{image-rendering:auto}
 <div><p class="kicker reveal">03 — Selected work</p><h2 class="reveal">Built &amp; <em>shipped</em></h2></div>
 <p class="hint reveal">Drag / scroll sideways →</p>
 </div>
+<div class="filters reveal" role="tablist" aria-label="Filter projects"><button type="button" class="active" data-filter="all">All</button><button type="button" data-filter="ai">AI Platform</button><button type="button" data-filter="php">PHP</button><button type="button" data-filter="laravel">Laravel</button><button type="button" data-filter="frontend">Frontend</button></div>
 <div class="hscroll" id="hscroll">
-<article class="card reveal"><div class="num">01</div><h3>WBC — THE WEB THAT THINKS</h3><p>AI-mentor learning platform for Web Builders Community. Learners build real projects with AI mentors across HTML, CSS, JavaScript, GitHub, prompt engineering and portfolio tracks.</p><div class="stack"><span>React</span><span>Node.js</span><span>Express</span><span>Supabase</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
-<article class="card reveal"><div class="num">02</div><h3>WHISPER — PHP Chat</h3><p>Real-time style chat application built with PHP, SQLite via PDO and AJAX polling — authentication, conversations and messaging in a lightweight stack.</p><div class="stack"><span>PHP</span><span>SQLite</span><span>PDO</span><span>AJAX</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
-<article class="card reveal"><div class="num">03</div><h3>Instagram Clone</h3><p>A social feed clone in PHP: posts, profiles and interactions, built to practise server-rendered pages, sessions and database-backed feeds.</p><div class="stack"><span>PHP</span><span>MySQL-style data</span><span>CSS</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
-<article class="card reveal"><div class="num">04</div><h3>Laravel Dashboard</h3><p>Admin dashboard built on Laravel — structured routes, Blade views and CRUD workflows with a clean, responsive interface.</p><div class="stack"><span>Laravel</span><span>Blade</span><span>PHP</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
-<article class="card reveal"><div class="num">05</div><h3>Laravel E-Commerce</h3><p>AP Store — a Laravel e-commerce build with product catalogue, cart flow and order handling, delivered as a VS Code-ready project.</p><div class="stack"><span>Laravel</span><span>E-commerce</span><span>PHP</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
+<article class="card reveal" data-cat="ai frontend"><div class="num">01</div><h3>WBC — THE WEB THAT THINKS</h3><p>AI-mentor learning platform for Web Builders Community. Learners build real projects with AI mentors across HTML, CSS, JavaScript, GitHub, prompt engineering and portfolio tracks.</p><div class="stack"><span>React</span><span>Node.js</span><span>Express</span><span>Supabase</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
+<article class="card reveal" data-cat="php"><div class="num">02</div><h3>WHISPER — PHP Chat</h3><p>Real-time style chat application built with PHP, SQLite via PDO and AJAX polling — authentication, conversations and messaging in a lightweight stack.</p><div class="stack"><span>PHP</span><span>SQLite</span><span>PDO</span><span>AJAX</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
+<article class="card reveal" data-cat="php frontend"><div class="num">03</div><h3>Instagram Clone</h3><p>A social feed clone in PHP: posts, profiles and interactions, built to practise server-rendered pages, sessions and database-backed feeds.</p><div class="stack"><span>PHP</span><span>MySQL-style data</span><span>CSS</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
+<article class="card reveal" data-cat="laravel"><div class="num">04</div><h3>Laravel Dashboard</h3><p>Admin dashboard built on Laravel — structured routes, Blade views and CRUD workflows with a clean, responsive interface.</p><div class="stack"><span>Laravel</span><span>Blade</span><span>PHP</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
+<article class="card reveal" data-cat="laravel frontend"><div class="num">05</div><h3>Laravel E-Commerce</h3><p>AP Store — a Laravel e-commerce build with product catalogue, cart flow and order handling, delivered as a VS Code-ready project.</p><div class="stack"><span>Laravel</span><span>E-commerce</span><span>PHP</span></div><a class="more" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a></article>
 </div>
 </section>
 
@@ -216,8 +266,24 @@ img{image-rendering:auto}
 <div><p class="kicker">Founder — Web Builders Community</p><h2>Learn by <em>building.</em></h2><p>WBC is where beginners build real projects with AI mentors instead of only watching tutorials. THE WEB THAT THINKS is our learning platform — mentor-first, project-first.</p></div>
 <a class="btn primary magnetic" href="https://chat.whatsapp.com/IUUTJWmWRPFLevLbHe7Z7a" target="_blank" rel="noopener">Join WBC ↗</a>
 </div>
+<section id="journey">
+<p class="kicker reveal">05 — Journey &amp; achievements</p>
+<h2 class="reveal">Real milestones, <em>no fluff.</em></h2>
+<div class="timeline">
+<div class="tl reveal"><time>Nov 2026</time><h3>ChatGPT AI QuizOff — Top 50</h3><p>Certificate of Achievement (Top 50) from Devengers, verified on Unstop and added to LinkedIn certifications.</p></div>
+<div class="tl reveal"><time>Nov 2026</time><h3>Axis HackSprint 2.0</h3><p>Certificate of Participation with Team Pipeline Prophets at Axis Institute of Technology and Management.</p></div>
+<div class="tl reveal"><time>2026</time><h3>Founder — WBC, Web Builders Community</h3><p>Built THE WEB THAT THINKS, an AI-mentor learning platform where learners build projects with mentors instead of only watching videos.</p></div>
+<div class="tl reveal"><time>2024 — 2027</time><h3>BCA, Axis Colleges Kanpur</h3><p>Final-year BCA student specialising in frontend development — JavaScript, HTML, CSS and AI tools, with React currently in progress.</p></div>
+</div>
+<div class="faq">
+<details class="reveal"><summary>Are you open to internships?</summary><p>Yes — frontend internships and client websites. I am a BCA final-year student (2027 batch), strongest in JavaScript, HTML and CSS, and currently learning React.</p></details>
+<details class="reveal"><summary>What can you build for a client?</summary><p>Landing pages, business websites, interactive portfolios, and PHP/Laravel apps such as chat, dashboards and e-commerce. Scope and price are agreed in writing before work starts.</p></details>
+<details class="reveal"><summary>Is React your main skill?</summary><p>Not yet — honestly labelled: React is currently learning. My core is JavaScript, HTML and CSS, and I ship real projects with that stack plus PHP and Laravel.</p></details>
+<details class="reveal"><summary>How do I join WBC?</summary><p>Use the Join WBC button above to enter the Web Builders Community WhatsApp group and introduce yourself.</p></details>
+</div>
+</section>
 <section style="padding-bottom:0"></section><div class="contact" id="contact">
-<p class="kicker" style="color:#fff">05 — Contact</p>
+<p class="kicker" style="color:#fff">06 — Contact</p>
 <h2 class="reveal">Let's build<br><em>something loud.</em></h2>
 <p class="reveal">Open to frontend opportunities, internships and client websites. The fastest way to reach me is email.</p>
 <div class="cta reveal">
@@ -225,6 +291,14 @@ img{image-rendering:auto}
 <a class="btn magnetic" href="https://www.linkedin.com/in/amit-pratap-singh47/" target="_blank" rel="noopener">LinkedIn ↗</a>
 <a class="btn magnetic" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a>
 </div>
+<form class="contact-form" id="contactForm" novalidate>
+<label>Your name *<input name="name" required autocomplete="name" placeholder="Your name"></label>
+<label>Your email *<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+<label class="full">I need<select name="type"><option>Frontend internship</option><option>Client website</option><option>Interactive portfolio</option><option>PHP / Laravel app</option><option>WBC collaboration</option><option>Something else</option></select></label>
+<label class="full">Message *<textarea name="message" rows="4" required placeholder="Tell me about the project, timeline and budget if any..."></textarea></label>
+<div class="err full" id="formErr" role="alert"></div>
+<button class="btn primary full" type="submit" style="justify-content:center">Send via email →</button>
+</form>
 </div>
 
 <footer><span>© <span id="year"></span> Amit Pratap Singh</span><span>Frontend Developer · JavaScript · HTML · CSS · React (currently learning)</span></footer><button class="totop" id="totop" aria-label="Back to top">↑</button>
@@ -318,6 +392,82 @@ document.querySelectorAll('.letter').forEach(function(l){l.addEventListener('poi
 var prog=document.getElementById('progress'),totop=document.getElementById('totop');
 addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;prog.style.width=p+'%';totop.classList.toggle('show',h.scrollTop>700);},{passive:true});
 totop.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'});});
-document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('year').textContent=new Date().getFullYear();setTimeout(function(){document.querySelectorAll('#heroTitle .line').forEach(function(l){l.style.overflow='visible'})},1400);
+
+// --- v3 best additions ---
+(function(){
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// accent switcher
+var accents=['crimson','cyan','gold'];
+function setAccent(a){document.body.dataset.accent=a;try{localStorage.setItem('aps-accent',a)}catch(e){}
+document.querySelectorAll('[data-accent-btn]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.accentBtn===a?'true':'false')});}
+try{var saved=localStorage.getItem('aps-accent');if(accents.includes(saved))setAccent(saved);}catch(e){}
+document.querySelectorAll('[data-accent-btn]').forEach(function(b){b.addEventListener('click',function(){setAccent(b.dataset.accentBtn)})});
+// IST clock
+var clock=document.getElementById('istClock');
+function tick(){try{clock.textContent=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).toUpperCase()+' IST';}catch(e){clock.textContent=new Date().toLocaleTimeString()+' IST';}}
+tick();setInterval(tick,1000);
+// cursor glow + hero spotlight/particles + letter physics hover
+var glow=document.getElementById('cursorGlow'),hero=document.querySelector('.hero'),spot=document.getElementById('heroSpot');
+var letters=[].slice.call(document.querySelectorAll('#heroTitle .letter'));
+addEventListener('pointermove',function(e){
+  glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';
+  var r=hero.getBoundingClientRect();
+  if(e.clientY>r.top&&e.clientY<r.bottom){spot.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');spot.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');}
+  if(reduce)return;
+  letters.forEach(function(l){var b=l.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+    var dx=cx-e.clientX,dy=cy-e.clientY,d=Math.hypot(dx,dy);
+    if(d<170){var f=(170-d)/170;l.style.transform='translate('+(dx/d*f*16||0)+'px,'+(dy/d*f*16-f*10)+'px) rotate('+(dx/d*f*7||0)+'deg) scale('+(1+f*.08)+')';}
+    else l.style.transform='';});
+},{passive:true});
+// hero particles
+var fx=document.getElementById('heroFx'),fxc=fx.getContext('2d'),pts=[],mx=-999,my=-999;
+function fxResize(){var r=hero.getBoundingClientRect();fx.width=r.width;fx.height=r.height;
+ pts=Array.from({length:reduce?0:(innerWidth<760?34:76)},function(){return{x:Math.random()*fx.width,y:Math.random()*fx.height,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:Math.random()*2+0.6}});}
+hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;});
+hero.addEventListener('pointerleave',function(){mx=my=-999});
+function fxStep(){fxc.clearRect(0,0,fx.width,fx.height);
+ var col=getComputedStyle(document.body).getPropertyValue('--accent2').trim()||'#ff3b57';
+ pts.forEach(function(p){var dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);
+  if(d<130&&d>0){p.vx+=dx/d*.03;p.vy+=dy/d*.03;}
+  p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;
+  if(p.x<0)p.x=fx.width;if(p.x>fx.width)p.x=0;if(p.y<0)p.y=fx.height;if(p.y>fx.height)p.y=0;
+  fxc.beginPath();fxc.arc(p.x,p.y,p.r,0,7);fxc.fillStyle=col;fxc.globalAlpha=.55;fxc.fill();fxc.globalAlpha=1;});
+ // connecting lines near mouse
+ pts.forEach(function(p){var d=Math.hypot(p.x-mx,p.y-my);if(d<170){fxc.beginPath();fxc.moveTo(p.x,p.y);fxc.lineTo(mx,my);fxc.strokeStyle=col;fxc.globalAlpha=(1-d/170)*.28;fxc.stroke();fxc.globalAlpha=1;}});
+ requestAnimationFrame(fxStep);}
+fxResize();fxStep();addEventListener('resize',fxResize);
+// project filters
+document.querySelectorAll('[data-filter]').forEach(function(btn){btn.addEventListener('click',function(){
+ document.querySelectorAll('[data-filter]').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');
+ var f=btn.dataset.filter;
+ document.querySelectorAll('#hscroll .card').forEach(function(c){c.classList.toggle('hide',f!=='all'&&!(c.dataset.cat||'').split(' ').includes(f));});
+ document.getElementById('hscroll').scrollTo({left:0,behavior:'smooth'});});});
+// nav dots active
+var dots=document.querySelectorAll('[data-dot]');
+var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){dots.forEach(function(d){d.classList.toggle('active',d.dataset.dot===e.target.id)});}});},{rootMargin:'-42% 0px -52% 0px'});
+['top','about','play','work','journey','contact'].forEach(function(id){var el=document.getElementById(id);if(el)io2.observe(el);});
+// keyboard shortcuts
+var map={'1':'about','2':'play','3':'work','4':'journey','5':'contact'};
+addEventListener('keydown',function(e){
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if(map[e.key]){document.getElementById(map[e.key]).scrollIntoView({behavior:'smooth'});}
+ else if(e.key.toLowerCase()==='t'){var cur=document.body.dataset.accent||'crimson';setAccent(accents[(accents.indexOf(cur)+1)%accents.length]);}
+});
+// contact form mailto validation
+var form=document.getElementById('contactForm'),err=document.getElementById('formErr');
+form.addEventListener('submit',function(e){e.preventDefault();
+ var name=form.name.value.trim(),email=form.email.value.trim(),msg=form.message.value.trim(),type=form.type.value;
+ var bad=[];
+ if(name.length<2)bad.push('apna naam likho');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))bad.push('sahi email likho');
+ if(msg.length<10)bad.push('message thoda detail me likho (10+ characters)');
+ if(bad.length){err.textContent='Please: '+bad.join(', ')+'.';err.classList.add('show');return;}
+ err.classList.remove('show');
+ var subject=encodeURIComponent('['+type+'] Website enquiry from '+name);
+ var body=encodeURIComponent('Name: '+name+'\nEmail: '+email+'\nType: '+type+'\n\n'+msg);
+ location.href='mailto:amitpratap112802@gmail.com?subject='+subject+'&body='+body;
+});
+})();
 </script>
 </body></html>
