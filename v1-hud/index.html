@@ -261,6 +261,19 @@ body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
   html{scroll-behavior:auto}
 }
+
+/* polish pass: lighting / typography / micro-interactions (no structure change) */
+h1,h2,h3{letter-spacing:-.02em;text-wrap:balance}
+p{text-wrap:pretty}
+a,button{transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s,border-color .22s,background-color .22s,color .22s,filter .22s}
+a:hover,button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+a:active,button:active{transform:translateY(0) scale(.98)}
+a:focus-visible,button:focus-visible{outline:2px solid #38e1ff;outline-offset:3px;border-radius:6px}
+::selection{background:#e11d48;color:#fff}
+@media(prefers-reduced-motion:reduce){a,button{transition:none}a:hover,button:hover{transform:none}}
+
+body{background-image:radial-gradient(900px 520px at 18% -8%,rgba(56,225,255,.14),transparent 60%),radial-gradient(820px 520px at 88% 0%,rgba(225,29,72,.13),transparent 60%)}
+section,.card,.panel{box-shadow:0 24px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
