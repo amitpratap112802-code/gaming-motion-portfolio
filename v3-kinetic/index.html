@@ -65,7 +65,23 @@ canvas{display:block;width:100%;height:420px;touch-action:none;cursor:crosshair}
 .contact .cta .btn.primary{background:#fff;color:var(--crimson);border-color:#fff}
 .contact .cta .btn:hover{background:#140d0f;color:#fff;border-color:#140d0f}
 footer{padding:28px clamp(18px,4vw,48px) 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:14px}
-@media(max-width:760px){.navlinks{display:none}.about-grid{grid-template-columns:1fr}canvas{height:340px}h1{font-size:clamp(52px,16vw,84px)}.card{min-height:340px}}
+/* polish: depth, light, type (no layout change) */
+body{text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+nav{box-shadow:0 14px 36px rgba(0,0,0,.42)}
+.hero{background:radial-gradient(900px 500px at 85% 10%,rgba(225,29,63,.28),transparent 60%),radial-gradient(700px 500px at 0% 90%,rgba(225,29,63,.14),transparent 60%),radial-gradient(ellipse 90% 70% at 50% 115%,rgba(0,0,0,.5),transparent 70%)}
+h1{text-shadow:0 18px 44px rgba(0,0,0,.45)}
+h2{text-wrap:balance}
+.hero-sub,.about-grid p,.card p,.contact p{text-wrap:pretty}
+.btn{box-shadow:0 14px 30px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.14);overflow-wrap:anywhere}
+.skill{box-shadow:0 14px 32px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06)}
+.canvas-wrap{box-shadow:0 26px 60px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.06)}
+.card{box-shadow:0 20px 46px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06)}
+.card:hover{box-shadow:0 30px 62px rgba(0,0,0,.48),0 0 30px rgba(225,29,63,.14)}
+.contact{box-shadow:0 30px 70px rgba(225,29,63,.22),inset 0 1px 0 rgba(255,255,255,.22)}
+.marquee{box-shadow:0 16px 38px rgba(0,0,0,.36)}
+@media(max-width:760px){.navlinks{display:none}.about-grid{grid-template-columns:1fr}canvas{height:340px}h1{font-size:clamp(52px,16vw,84px)}.card{min-height:340px}
+section{padding:56px 18px}.hero{padding:104px 18px 42px}.card{padding:24px}.contact{margin:0 14px 48px;padding:38px 22px;border-radius:24px}
+.skill{flex-wrap:wrap}.skill span{text-align:left}.cta .btn{padding:14px 20px}.canvas-note{gap:12px}footer{padding:24px 18px 34px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.letter{opacity:1;transform:none}.reveal{opacity:1;transform:none}}
 </style></head>
 <body>

@@ -135,6 +135,31 @@ footer a{color:var(--cyan);text-decoration:none}
   .contact{padding:0 18px 56px}
   .contact-box{padding:28px 20px}
 }
+/* ---------- polish: light, depth, type (no layout change) ---------- */
+.vignette{background:radial-gradient(ellipse at 38% 30%,rgba(255,226,170,.07),transparent 46%),radial-gradient(ellipse at center,transparent 52%,rgba(3,5,14,.58) 100%)}
+.nameplate,.zone-pill,.minimap-box,.hint{box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(12px) saturate(1.25)}
+.nameplate h1{letter-spacing:.01em}
+.nameplate p{letter-spacing:.02em}
+.hud-links a,.hud-links button{box-shadow:0 10px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.08)}
+.popup{box-shadow:0 30px 70px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(16px) saturate(1.3)}
+.popup h2{letter-spacing:-.01em;text-wrap:balance}
+.popup p{text-wrap:pretty}
+.section h2{letter-spacing:-.02em;text-wrap:balance}
+.section .lead{text-wrap:pretty}
+.card{box-shadow:0 18px 42px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07)}
+.card:hover{box-shadow:0 26px 54px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.09)}
+.card h3{letter-spacing:-.01em;text-wrap:balance}
+.contact-box{box-shadow:0 24px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)}
+.contact-links a{overflow-wrap:anywhere}
+.joystick{box-shadow:0 16px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
+.knob{box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -4px 8px rgba(8,16,31,.28)}
+@media(max-width:640px){
+  .nameplate{max-width:calc(100vw - 128px)}
+  .nameplate h1,.nameplate p{overflow:hidden;text-overflow:ellipsis}
+  .popup{max-height:46svh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .card{padding:20px}
+  .contact-links a{padding:12px 16px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.popup,.card{transition:none}}
 </style>
 </head>
@@ -413,6 +438,26 @@ for (let x = 140; x < WORLD.w; x += 200){ lamps.push({x, y: 706}); lamps.push({x
 for (let y = 140; y < WORLD.h; y += 200){ lamps.push({x: 1106, y}); lamps.push({x: 1294, y}); }
 for (let i = 0; i < 90; i++) stars.push({ x: rand() * WORLD.w, y: rand() * WORLD.h, r: rand() * 1.8 + .5, p: rand() * 6.28 });
 
+/* --- polish layer: living environment (visual only, no gameplay change) --- */
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const patches = [], speckles = [], bushes = [], clouds = [], wind = [], farTrees = [];
+for (let i = 0; i < 16; i++) patches.push({ x: rand() * WORLD.w, y: rand() * WORLD.h, r: 220 + rand() * 340, warm: rand() > .5 });
+for (let i = 0; i < 420; i++) speckles.push({ x: rand() * WORLD.w, y: rand() * WORLD.h, r: .8 + rand() * 2.2, a: .04 + rand() * .09 });
+for (let i = 0; i < 220 && bushes.length < 90; i++){
+  const x = 50 + rand() * (WORLD.w - 100), y = 50 + rand() * (WORLD.h - 100);
+  if (!blocked(x, y, 26)) bushes.push({ x, y, s: .55 + rand() * .8, p: rand() * 6.28 });
+}
+for (let i = 0; i < 6; i++) clouds.push({ x: rand() * (WORLD.w + 900) - 450, y: rand() * WORLD.h, rx: 300 + rand() * 260, ry: 120 + rand() * 90, v: 7 + rand() * 8 });
+for (let i = 0; i < 64; i++) wind.push({ x: rand() * WORLD.w, y: rand() * WORLD.h, v: 26 + rand() * 42, p: rand() * 6.28, len: 9 + rand() * 16 });
+for (let x = -260; x < WORLD.w + 260; x += 54){ farTrees.push({ x: x + rand() * 30, y: -70 - rand() * 150, r: 44 + rand() * 46 }); farTrees.push({ x: x + rand() * 30, y: WORLD.h + 70 + rand() * 150, r: 44 + rand() * 46 }); }
+for (let y = -160; y < WORLD.h + 160; y += 54){ farTrees.push({ x: -80 - rand() * 150, y: y + rand() * 30, r: 44 + rand() * 46 }); farTrees.push({ x: WORLD.w + 80 + rand() * 150, y: y + rand() * 30, r: 44 + rand() * 46 }); }
+/* foreground clusters: park outer corners, away from roads/buildings */
+const fgTrees = [
+  {x:86,y:96,s:1.9},{x:150,y:64,s:1.45},{x:2314,y:96,s:1.9},{x:2250,y:60,s:1.4},
+  {x:86,y:1506,s:1.9},{x:156,y:1540,s:1.4},{x:2314,y:1506,s:1.9},{x:2244,y:1540,s:1.45},
+  {x:862,y:70,s:1.35},{x:1542,y:70,s:1.35},{x:862,y:1534,s:1.35},{x:1542,y:1534,s:1.35}
+];
+
 /* ---------- movement & collision ---------- */
 function collide(){
   player.x = Math.max(40, Math.min(WORLD.w - 40, player.x));
@@ -491,20 +536,60 @@ function shade(hex, f){
   return `rgb(${r|0},${g|0},${b|0})`;
 }
 
+function drawDistant(t){
+  /* beyond the playable edge: layered tree-line + fog, so the city sits in a landscape */
+  const g = ctx.createLinearGradient(0, -420, 0, WORLD.h + 420);
+  g.addColorStop(0, "#0a1126"); g.addColorStop(.5, "#0e1730"); g.addColorStop(1, "#081020");
+  ctx.fillStyle = g; ctx.fillRect(-560, -560, WORLD.w + 1120, WORLD.h + 1120);
+  for (const ft of farTrees){
+    ctx.fillStyle = "rgba(16,52,52,.85)";
+    ctx.beginPath(); ctx.arc(ft.x, ft.y, ft.r, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "rgba(46,140,110,.20)";
+    ctx.beginPath(); ctx.arc(ft.x - ft.r * .3, ft.y - ft.r * .34, ft.r * .55, 0, 6.29); ctx.fill();
+  }
+  const fog = ctx.createRadialGradient(1200, 800, 620, 1200, 800, 1580);
+  fog.addColorStop(0, "rgba(120,160,230,0)"); fog.addColorStop(1, "rgba(120,160,230,.16)");
+  ctx.fillStyle = fog; ctx.fillRect(-560, -560, WORLD.w + 1120, WORLD.h + 1120);
+}
+
 function drawGround(t){
-  ctx.fillStyle = "#141d38"; ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  /* natural light: warm from the north-west, cooler/deeper to the south-east */
+  const base = ctx.createLinearGradient(0, 0, WORLD.w, WORLD.h);
+  base.addColorStop(0, "#18264a"); base.addColorStop(.48, "#141d38"); base.addColorStop(1, "#0f1830");
+  ctx.fillStyle = base; ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  /* terrain patches: meadow / earth variation under everything */
+  for (const p of patches){
+    const pg = ctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, p.r);
+    pg.addColorStop(0, p.warm ? "rgba(255,190,110,.07)" : "rgba(60,200,160,.08)");
+    pg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  }
   const tile = 100;
   for (let x = 0; x < WORLD.w / tile; x++) for (let y = 0; y < WORLD.h / tile; y++){
     if ((x + y) % 2) continue;
-    ctx.fillStyle = "rgba(90,140,255,.05)";
+    ctx.fillStyle = "rgba(90,140,255,.045)";
     ctx.fillRect(x * tile, y * tile, tile, tile);
   }
-  /* parks */
-  ctx.fillStyle = "rgba(46,204,150,.13)";
+  for (const s of speckles){                       /* ground grain */
+    ctx.fillStyle = `rgba(190,220,255,${s.a})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.29); ctx.fill();
+  }
+  /* parks, with a soft inner shade so they sit into the terrain */
   [[180,180,600,440],[1620,180,600,440],[180,980,600,440],[1620,980,600,440],[900,90,600,420],[900,1090,600,420]]
-    .forEach(([x,y,w,h]) => { rr(x, y, w, h, 36); ctx.fill(); });
-  /* roads */
-  ctx.fillStyle = "#232c4d";
+    .forEach(([x,y,w,h]) => {
+      const pg = ctx.createLinearGradient(x, y, x + w, y + h);
+      pg.addColorStop(0, "rgba(64,220,166,.17)"); pg.addColorStop(1, "rgba(30,140,110,.10)");
+      ctx.fillStyle = pg; rr(x, y, w, h, 36); ctx.fill();
+      ctx.strokeStyle = "rgba(90,255,200,.14)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = "rgba(0,0,0,.22)"; ctx.lineWidth = 7;
+      rr(x + 5, y + 7, w - 10, h - 10, 32); ctx.stroke();
+    });
+  /* roads, with curb shadow + a lit north-west edge */
+  ctx.fillStyle = "rgba(0,0,0,.30)";
+  ctx.fillRect(1126, 0, 160, WORLD.h); ctx.fillRect(0, 726, WORLD.w, 160);
+  const road = ctx.createLinearGradient(1120, 720, 1280, 880);
+  road.addColorStop(0, "#28335a"); road.addColorStop(1, "#1f2949");
+  ctx.fillStyle = road;
   ctx.fillRect(1120, 0, 160, WORLD.h); ctx.fillRect(0, 720, WORLD.w, 160);
   ctx.strokeStyle = "rgba(148,184,255,.35)"; ctx.lineWidth = 3;
   [[1120,0,1120,WORLD.h],[1280,0,1280,WORLD.h],[0,720,WORLD.w,720],[0,880,WORLD.w,880]]
@@ -517,6 +602,8 @@ function drawGround(t){
   const g = ctx.createRadialGradient(1200, 800, 30, 1200, 800, 260);
   g.addColorStop(0, "rgba(255,179,64,.28)"); g.addColorStop(1, "rgba(255,179,64,0)");
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(1200, 800, 260, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "rgba(255,200,110,.20)"; ctx.lineWidth = 2;
+  [120, 185, 248].forEach(r => { ctx.beginPath(); ctx.arc(1200, 800, r, 0, 6.29); ctx.stroke(); });
   /* fireflies */
   for (const s of stars){
     ctx.fillStyle = `rgba(160,230,255,${.25 + .35 * Math.abs(Math.sin(t / 900 + s.p))})`;
@@ -538,15 +625,73 @@ function drawGround(t){
   }
 }
 
-function drawTree(tr){
-  ctx.fillStyle = "rgba(0,0,0,.3)";
-  ctx.beginPath(); ctx.ellipse(tr.x + 6, tr.y + 10, 20 * tr.s, 9 * tr.s, 0, 0, 6.29); ctx.fill();
+function drawTree(tr, t){
+  const sway = REDUCED ? 0 : Math.sin(t / 950 + tr.x * .02 + tr.y * .013) * 2.2 * tr.s;
+  /* long soft shadow falling south-east, away from the light */
+  ctx.fillStyle = "rgba(0,0,0,.26)";
+  ctx.beginPath(); ctx.ellipse(tr.x + 15 * tr.s, tr.y + 13 * tr.s, 24 * tr.s, 10 * tr.s, .35, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.18)";
+  ctx.beginPath(); ctx.ellipse(tr.x + 24 * tr.s, tr.y + 17 * tr.s, 30 * tr.s, 12 * tr.s, .35, 0, 6.29); ctx.fill();
   ctx.fillStyle = "#5a4030"; ctx.fillRect(tr.x - 3 * tr.s, tr.y, 6 * tr.s, 14 * tr.s);
   const greens = ["#1e9e6a", "#27b97e", "#17875a"];
-  ctx.fillStyle = greens[(tr.hue * 3) | 0];
-  ctx.beginPath(); ctx.arc(tr.x, tr.y - 14 * tr.s, 21 * tr.s, 0, 6.29); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.14)";
-  ctx.beginPath(); ctx.arc(tr.x - 7 * tr.s, tr.y - 22 * tr.s, 10 * tr.s, 0, 6.29); ctx.fill();
+  const cx = tr.x + sway, cy = tr.y - 14 * tr.s;
+  ctx.fillStyle = shade(greens[(tr.hue * 3) | 0], .72);            /* shaded under-canopy */
+  ctx.beginPath(); ctx.arc(cx + 5 * tr.s, cy + 6 * tr.s, 20 * tr.s, 0, 6.29); ctx.fill();
+  ctx.fillStyle = greens[(tr.hue * 3) | 0];                        /* main canopy */
+  ctx.beginPath(); ctx.arc(cx, cy, 21 * tr.s, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx - 13 * tr.s, cy + 7 * tr.s, 12 * tr.s, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 13 * tr.s, cy + 6 * tr.s, 11 * tr.s, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.16)";                         /* lit crown, north-west */
+  ctx.beginPath(); ctx.arc(cx - 7 * tr.s, cy - 8 * tr.s, 10 * tr.s, 0, 6.29); ctx.fill();
+}
+
+function drawBush(b, t){
+  const sway = REDUCED ? 0 : Math.sin(t / 800 + b.p) * 1.4 * b.s;
+  ctx.fillStyle = "rgba(0,0,0,.24)";
+  ctx.beginPath(); ctx.ellipse(b.x + 7 * b.s, b.y + 7 * b.s, 15 * b.s, 6.5 * b.s, .3, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#177a54";
+  ctx.beginPath(); ctx.arc(b.x + sway, b.y, 12 * b.s, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#22a06c";
+  ctx.beginPath(); ctx.arc(b.x - 7 * b.s + sway, b.y + 3 * b.s, 8 * b.s, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(b.x + 8 * b.s + sway, b.y + 3 * b.s, 7.5 * b.s, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.15)";
+  ctx.beginPath(); ctx.arc(b.x - 4 * b.s + sway, b.y - 5 * b.s, 5.5 * b.s, 0, 6.29); ctx.fill();
+}
+
+/* drifting cloud shadows: the whole scene breathes as light passes over it */
+function drawCloudShadows(t){
+  for (const c of clouds){
+    const span = WORLD.w + 1100;
+    const x = REDUCED ? c.x : ((c.x + t / 1000 * c.v + 550) % span) - 550;
+    const y = c.y + (REDUCED ? 0 : Math.sin(t / 9000 + c.rx) * 26);
+    const cg = ctx.createRadialGradient(x, y, 10, x, y, c.rx);
+    cg.addColorStop(0, "rgba(4,8,22,.20)"); cg.addColorStop(.7, "rgba(4,8,22,.10)"); cg.addColorStop(1, "rgba(4,8,22,0)");
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, c.ry / c.rx); ctx.translate(-x, -y);
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(x, y, c.rx, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* wind: pollen / leaf streaks drifting east with a gentle bob */
+function drawWind(t){
+  if (REDUCED) return;
+  ctx.lineCap = "round";
+  for (const w of wind){
+    const span = WORLD.w + 160;
+    const x = ((w.x + t / 1000 * w.v + 80) % span) - 80;
+    const y = w.y + Math.sin(t / 700 + w.p) * 14;
+    const a = .10 + .14 * Math.abs(Math.sin(t / 1100 + w.p));
+    ctx.strokeStyle = `rgba(205,240,215,${a})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w.len, y - w.len * .22); ctx.stroke();
+    ctx.fillStyle = `rgba(255,240,190,${a + .08})`;
+    ctx.beginPath(); ctx.arc(x + w.len, y - w.len * .22, 1.8, 0, 6.29); ctx.fill();
+  }
+}
+
+/* foreground tree clusters with a whisper of parallax, framing the parks */
+function drawForeground(t){
+  const px = -(camera.x - 1200) * .045, py = -(camera.y - 800) * .045;
+  for (const f of fgTrees) drawTree({ x: f.x + px, y: f.y + py, s: f.s, hue: (f.x % 7) / 7 }, t);
 }
 
 function drawBuilding(z, t){
@@ -560,7 +705,9 @@ function drawBuilding(z, t){
   ctx.lineWidth = isActive ? 4 : 2.5; ctx.setLineDash([16, 12]); ctx.lineDashOffset = -t / 28;
   ctx.beginPath(); ctx.ellipse(z.x, z.y + 26, 168, 118, 0, 0, 6.29); ctx.stroke();
   ctx.restore();
-  /* shadow */
+  /* shadow: two soft layers cast south-east, away from the light */
+  ctx.fillStyle = "rgba(0,0,0,.20)";
+  ctx.beginPath(); ctx.ellipse(z.x + 44, z.y + h / 2 + 30, w * .66, 38, .06, 0, 6.29); ctx.fill();
   ctx.fillStyle = "rgba(0,0,0,.38)";
   ctx.beginPath(); ctx.ellipse(z.x + 22, z.y + h / 2 + 16, w * .58, 30, 0, 0, 6.29); ctx.fill();
   /* south + east walls */
@@ -581,6 +728,9 @@ function drawBuilding(z, t){
   const rg = ctx.createLinearGradient(tx, ty, tx + w, ty + h);
   rg.addColorStop(0, shade(z.roof, 1.25)); rg.addColorStop(1, shade(z.roof, .85));
   ctx.fillStyle = rg; rr(tx, ty, w, h, 16); ctx.fill();
+  const sheen = ctx.createLinearGradient(tx, ty, tx + w * .75, ty + h);   /* sunlight sheen */
+  sheen.addColorStop(0, "rgba(255,244,214,.30)"); sheen.addColorStop(.45, "rgba(255,244,214,0)");
+  ctx.fillStyle = sheen; rr(tx, ty, w, h, 16); ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = "rgba(10,15,34,.22)"; rr(tx + 14, ty + 12, w - 28, h - 24, 12); ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.lineWidth = 1.6; ctx.stroke();
@@ -615,6 +765,8 @@ function drawBuilding(z, t){
 
 function drawPlayer(t, speed){
   ctx.save(); ctx.translate(player.x, player.y);
+  ctx.fillStyle = "rgba(0,0,0,.22)";
+  ctx.beginPath(); ctx.ellipse(13, 18, 46, 20, .12, 0, 6.29); ctx.fill();
   ctx.fillStyle = "rgba(0,0,0,.42)";
   ctx.beginPath(); ctx.ellipse(5, 12, 40, 17, 0, 0, 6.29); ctx.fill();
   ctx.rotate(player.angle);
@@ -629,6 +781,7 @@ function drawPlayer(t, speed){
   const bg = ctx.createLinearGradient(-38, -22, 38, 22);        /* body */
   bg.addColorStop(0, "#38e1ff"); bg.addColorStop(1, "#9b6bff");
   ctx.fillStyle = bg; rr(-38, -22, 76, 44, 16); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.22)"; rr(-34, -20, 68, 13, 8); ctx.fill();   /* roofline highlight */
   ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = "#13203f"; rr(-16, -17, 34, 34, 10); ctx.fill();   /* cabin */
   ctx.fillStyle = "rgba(160,225,255,.85)"; rr(4, -15, 12, 30, 6); ctx.fill();
@@ -673,13 +826,18 @@ function frame(now){
   ctx.translate(view.w / 2, view.h / 2);
   ctx.scale(view.scale, view.scale);
   ctx.translate(-camera.x, -camera.y);
+  drawDistant(now);
   drawGround(now);
   const drawables = [
-    ...trees.map(tr => ({ y: tr.y, fn: () => drawTree(tr) })),
+    ...bushes.map(b => ({ y: b.y, fn: () => drawBush(b, now) })),
+    ...trees.map(tr => ({ y: tr.y, fn: () => drawTree(tr, now) })),
     ...ZONES.map(z => ({ y: z.y + BUILDING.h / 2, fn: () => drawBuilding(z, now) })),
     { y: player.y + 20, fn: () => drawPlayer(now, speed) }
   ].sort((a, b) => a.y - b.y);
   drawables.forEach(d => d.fn());
+  drawCloudShadows(now);      /* light passing over roofs and car too */
+  drawWind(now);
+  drawForeground(now);
   drawMinimap(now);
   requestAnimationFrame(frame);
 }
