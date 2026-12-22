@@ -280,6 +280,22 @@ h1,h2{text-shadow:0 10px 30px rgba(0,0,0,.35)}
 .panel,.card,section article{background-image:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 38%)}
 a,button{transition-timing-function:cubic-bezier(.22,1,.36,1)}
 img{image-rendering:auto}
+
+/* playable game */
+.game-wrap{padding:22px}
+.game-hud{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:13px;letter-spacing:.12em;margin-bottom:14px}
+.game-hud b{color:var(--amber)} .game-hud .lives{color:var(--pink);font-size:17px}
+#gameCanvas{display:block;width:100%;height:480px;background:radial-gradient(700px 380px at 80% 0%,rgba(255,30,77,.22),transparent 60%),linear-gradient(180deg,#160710,#0a040c);border:1px solid var(--line);touch-action:none;cursor:crosshair}
+.game-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px}
+.joy{position:relative;width:128px;height:128px;border:2px solid rgba(255,30,77,.5);border-radius:50%;background:rgba(255,30,77,.07);touch-action:none;flex:none}
+.joy-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--crimson);box-shadow:0 0 22px rgba(255,30,77,.7);display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:700}
+.fire-btn{width:96px;height:96px;border-radius:50%;border:2px solid var(--amber);background:rgba(255,176,32,.14);color:var(--amber);font-family:var(--mono);font-weight:900;letter-spacing:.14em;cursor:pointer;touch-action:none}
+.fire-btn:active{background:var(--amber);color:#1a0d00}
+.game-msg{font-family:var(--mono);color:var(--green);letter-spacing:.1em;min-height:1.5em;margin-top:12px}
+.unlocks{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.unlocks span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:6px 11px;border:1px dashed rgba(255,255,255,.3);color:var(--dim)}
+.unlocks span.on{border-style:solid;border-color:var(--green);color:var(--green);background:rgba(46,230,107,.08)}
+@media(max-width:620px){#gameCanvas{height:400px}.joy{width:112px;height:112px}.fire-btn{width:84px;height:84px}}
 </style>
 </head>
 <body>
@@ -299,8 +315,8 @@ img{image-rendering:auto}
       <a href="#character" data-nav><b>01</b>CHARACTER</a>
       <a href="#skills" data-nav><b>02</b>SKILLS</a>
       <a href="#missions" data-nav><b>03</b>MISSIONS</a>
-      <a href="#achievements" data-nav><b>04</b>TROPHIES</a>
-      <a href="#contact" data-nav><b>05</b>PARTY UP</a>
+      <a href="#play" data-nav><b>04</b>PLAY GAME</a><a href="#achievements" data-nav><b>05</b>TROPHIES</a>
+      <a href="#contact" data-nav><b>06</b>PARTY UP</a>
     </nav>
     <span class="status"><span class="dot" aria-hidden="true"></span>ONLINE</span>
   </div>
@@ -481,10 +497,44 @@ img{image-rendering:auto}
     </div>
   </section>
 
+
+  <!-- ============ PLAYABLE GAME ============ -->
+  <section id="play" aria-label="Playable mini game">
+    <div class="sec-head">
+      <div><span class="tag">04 · Playable</span><h2>Play The <span>Game</span></h2></div>
+      <div class="rule" aria-hidden="true"></div>
+      <p>Asli game hai — APS ko chalao, XP coins collect karo, bugs ko shoot karo. Score badhao, missions unlock karo. WASD / arrows + Space, mobile par joystick + FIRE.</p>
+    </div>
+    <div class="panel game-wrap">
+      <div class="game-hud">
+        <span>SCORE <b id="gScore">0</b></span><span>XP <b id="gXp">0</b></span>
+        <span>LEVEL <b id="gLevel">1</b></span><span class="lives" id="gLives">♥♥♥</span>
+        <span>HI <b id="gHi">0</b></span>
+      </div>
+      <canvas id="gameCanvas" tabindex="0" aria-label="Playable game canvas. Use WASD or arrow keys to move, space to shoot."></canvas>
+      <p class="game-msg" id="gMsg">▶ START dabao, phir khelo!</p>
+      <div class="unlocks" id="gUnlocks">
+        <span data-u="100">🔒 WHISPER · 100</span><span data-u="250">🔒 INSTAGRAM CLONE · 250</span>
+        <span data-u="450">🔒 LARAVEL DASHBOARD · 450</span><span data-u="700">🔒 AP STORE · 700</span>
+        <span data-u="1000">🔒 WBC PLATFORM · 1000</span>
+      </div>
+      <div class="game-controls">
+        <div class="joy" id="joy" aria-label="Joystick"><div class="joy-knob" id="joyKnob">APS</div></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn primary" id="gStart" type="button">▶ START</button>
+          <button class="btn ghost" id="gPause" type="button">❚❚ PAUSE</button>
+          <button class="btn ghost" id="gRestart" type="button">↻ RESTART</button>
+        </div>
+        <button class="fire-btn" id="gFire" type="button">FIRE</button>
+      </div>
+      <p class="key-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows chalao · <kbd>Space</kbd> shoot · coin = +25 · bug shoot = +50</p>
+    </div>
+  </section>
+
   <!-- ============ ACHIEVEMENTS ============ -->
   <section id="achievements" aria-label="Achievements and certificates">
     <div class="sec-head">
-      <div><span class="tag">04 · Trophy Room</span><h2>Achievements <span>Unlocked</span></h2></div>
+      <div><span class="tag">05 · Trophy Room</span><h2>Achievements <span>Unlocked</span></h2></div>
       <div class="rule" aria-hidden="true"></div>
       <p>Real certificates only — nothing padded, nothing invented.</p>
     </div>
@@ -515,7 +565,7 @@ img{image-rendering:auto}
   <!-- ============ CONTACT ============ -->
   <section id="contact" aria-label="Contact">
     <div class="panel contact-panel">
-      <span class="tag">05 · Final Stage</span>
+      <span class="tag">06 · Final Stage</span>
       <h2>Party Up — <span>Let's Build</span></h2>
       <p>Frontend roles, freelance builds, or WBC collaborations — send a party invite and I will respond.
          No respawn timers, no AFK.</p>
@@ -634,6 +684,107 @@ img{image-rendering:auto}
       if(document.activeElement.tagName==='BUTTON'){ e.preventDefault(); document.activeElement.click(); }
     }
   });
+})();
+
+/* ===== PLAYABLE GAME ===== */
+(function(){
+var cv=document.getElementById('gameCanvas'),ctx=cv.getContext('2d');
+var W=0,H=0,running=false,paused=false,over=false,last=0,spawnT=0,coinT=0,invuln=0;
+var keys={},joy={x:0,y:0};
+var P,coins,bugs,bullets,parts,score,xp,level,lives,hi=+(localStorage.getItem('apsHi')||0);
+document.getElementById('gHi').textContent=hi;
+function resize(){var r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+function reset(){P={x:W/2,y:H/2,r:20,vx:0,vy:0,face:1};coins=[];bugs=[];bullets=[];parts=[];score=0;xp=0;level=1;lives=3;over=false;spawnT=0;coinT=0;invuln=0;hud();msg('▶ START dabao, phir khelo!');unlocks();}
+function msg(t){document.getElementById('gMsg').textContent=t;}
+function hud(){gScore.textContent=score;gXp.textContent=xp;gLevel.textContent=level;gLives.textContent='♥'.repeat(Math.max(0,lives))+'♡'.repeat(Math.max(0,3-lives));if(score>hi){hi=score;localStorage.setItem('apsHi',hi);gHi.textContent=hi;}}
+var gScore=document.getElementById('gScore'),gXp=document.getElementById('gXp'),gLevel=document.getElementById('gLevel'),gLives=document.getElementById('gLives'),gHi=document.getElementById('gHi');
+function unlocks(){document.querySelectorAll('#gUnlocks span').forEach(function(el){var on=score>=+el.dataset.u;el.classList.toggle('on',on);el.textContent=(on?'✓ UNLOCKED · ':'🔒 ')+el.textContent.replace(/^(✓ UNLOCKED · |🔒 )/,'');});}
+function burst(x,y,c,n){for(var i=0;i<(n||14);i++)parts.push({x:x,y:y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:1,c:c});}
+function shoot(){if(!running||paused||over)return;bullets.push({x:P.x+P.face*22,y:P.y,vx:P.face*9,vy:0,r:5});}
+function spawnBug(){var side=Math.floor(Math.random()*4),x,y;if(side==0){x=Math.random()*W;y=-24}else if(side==1){x=Math.random()*W;y=H+24}else if(side==2){x=-24;y=Math.random()*H}else{x=W+24;y=Math.random()*H}
+ bugs.push({x:x,y:y,r:17,speed:1.1+level*.22+Math.random()*.5,hp:level>=3&&Math.random()<.35?2:1,wob:Math.random()*6});}
+function spawnCoin(){coins.push({x:30+Math.random()*(W-60),y:30+Math.random()*(H-60),r:11,t:Math.random()*6});}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function update(dt){
+ var ax=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+ var ay=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
+ var m=Math.hypot(ax,ay);if(m>1){ax/=m;ay/=m;}
+ P.vx+=ax*.55*dt;P.vy+=ay*.55*dt;P.vx*=.86;P.vy*=.86;
+ P.x=Math.max(P.r,Math.min(W-P.r,P.x+P.vx*dt));P.y=Math.max(P.r,Math.min(H-P.r,P.y+P.vy*dt));
+ if(ax)P.face=ax>0?1:-1;
+ if(invuln>0)invuln-=dt;
+ spawnT-=dt;coinT-=dt;
+ if(spawnT<=0){spawnBug();spawnT=Math.max(38,95-level*9);}
+ if(coinT<=0){spawnCoin();coinT=70;}
+ coins.forEach(function(c){c.t+=.08*dt;});
+ coins=coins.filter(function(c){if(dist(P,c)<P.r+c.r){score+=25;xp+=10;burst(c.x,c.y,'#ffb020',12);msg('🪙 +25 XP coin!');checkLevel();hud();unlocks();return false;}return true;});
+ bullets.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt;});
+ bullets=bullets.filter(function(b){return b.x>-20&&b.x<W+20;});
+ bugs.forEach(function(b){var d=dist(P,b)||1;b.wob+=.12*dt;b.x+=(P.x-b.x)/d*b.speed*dt+Math.sin(b.wob)*.5;b.y+=(P.y-b.y)/d*b.speed*dt+Math.cos(b.wob)*.5;});
+ for(var i=bugs.length-1;i>=0;i--){var b=bugs[i],hit=false;
+  for(var j=bullets.length-1;j>=0;j--){if(dist(b,bullets[j])<b.r+bullets[j].r){bullets.splice(j,1);b.hp--;hit=true;burst(b.x,b.y,'#ff6b8a',8);break;}}
+  if(hit&&b.hp<=0){bugs.splice(i,1);score+=50;xp+=15;burst(b.x,b.y,'#ff1e4d',20);msg('💥 Bug fixed! +50');checkLevel();hud();unlocks();continue;}
+  if(dist(P,b)<P.r+b.r&&invuln<=0){bugs.splice(i,1);lives--;invuln=90;burst(P.x,P.y,'#fff',22);hud();
+   if(lives<=0){over=true;running=false;msg('💀 GAME OVER — Score '+score+' · RESTART dabao!');}else msg('💔 Bug ne kata! Lives: '+lives);}
+ }
+ parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.08*dt;p.life-=.03*dt;});
+ parts=parts.filter(function(p){return p.life>0;});
+}
+function checkLevel(){var nl=1+Math.floor(score/300);if(nl>level){level=nl;msg('⬆ LEVEL '+level+'! Bugs tez ho gaye!');burst(P.x,P.y,'#22d3ee',30);}}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle='rgba(255,30,77,.10)';ctx.lineWidth=1;
+ for(var x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+ for(var y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ coins.forEach(function(c){var s=1+Math.sin(c.t)*.18;ctx.save();ctx.translate(c.x,c.y);ctx.scale(s,s);
+  ctx.beginPath();ctx.arc(0,0,c.r,0,7);ctx.fillStyle='#ffb020';ctx.shadowColor='#ffb020';ctx.shadowBlur=16;ctx.fill();
+  ctx.fillStyle='#5c3400';ctx.font='900 12px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('XP',0,1);ctx.restore();});
+ bugs.forEach(function(b){ctx.save();ctx.translate(b.x,b.y);
+  ctx.strokeStyle='#ff6b8a';ctx.lineWidth=3;for(var l=-1;l<=1;l++){ctx.beginPath();ctx.moveTo(-b.r,l*8);ctx.lineTo(-b.r-9,l*13);ctx.stroke();ctx.beginPath();ctx.moveTo(b.r,l*8);ctx.lineTo(b.r+9,l*13);ctx.stroke();}
+  ctx.beginPath();ctx.arc(0,0,b.r,0,7);ctx.fillStyle=b.hp>1?'#7c3aed':'#c4002f';ctx.shadowColor='#ff1e4d';ctx.shadowBlur=18;ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 13px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('BUG',0,1);ctx.restore();});
+ bullets.forEach(function(b){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fillStyle='#22d3ee';ctx.shadowColor='#22d3ee';ctx.shadowBlur=14;ctx.fill();});
+ parts.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.fillRect(p.x-3,p.y-3,6,6);ctx.globalAlpha=1;});
+ if(!(invuln>0&&Math.floor(invuln/6)%2)){
+  ctx.save();ctx.translate(P.x,P.y);
+  ctx.beginPath();ctx.arc(0,0,P.r+7,0,7);ctx.strokeStyle='rgba(255,176,32,.7)';ctx.setLineDash([6,6]);ctx.stroke();ctx.setLineDash([]);
+  var g=ctx.createRadialGradient(-7,-8,4,0,0,P.r);g.addColorStop(0,'#ff6b8a');g.addColorStop(1,'#8f0022');
+  ctx.beginPath();ctx.arc(0,0,P.r,0,7);ctx.fillStyle=g;ctx.shadowColor='#ff1e4d';ctx.shadowBlur=24;ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 12px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('APS',0,1);
+  ctx.fillStyle='#ffb020';ctx.beginPath();ctx.moveTo(P.face*(P.r+12),0);ctx.lineTo(P.face*(P.r+2),-6);ctx.lineTo(P.face*(P.r+2),6);ctx.fill();
+  ctx.restore();}
+ if(!running){ctx.fillStyle='rgba(5,2,6,.55)';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.font='900 '+Math.min(44,W/12)+'px sans-serif';ctx.textAlign='center';
+  ctx.fillText(over?'GAME OVER':(paused?'PAUSED':'APS: BUG HUNTER'),W/2,H/2-12);
+  ctx.font='700 16px monospace';ctx.fillStyle='#ffb020';
+  ctx.fillText(over?'Score '+score+' — RESTART dabao':'START dabao · WASD chalao · Space shoot',W/2,H/2+26);}
+}
+function loop(t){var dt=Math.min(2.2,(t-last)/16.7||1);last=t;if(running&&!paused&&!over)update(dt);draw();requestAnimationFrame(loop);}
+function start(){if(over)reset();running=true;paused=false;msg('🎮 Khelo! Coins collect, bugs shoot!');cv.focus();}
+document.getElementById('gStart').onclick=start;
+document.getElementById('gRestart').onclick=function(){reset();start();};
+document.getElementById('gPause').onclick=function(){if(running){paused=!paused;msg(paused?'❚❚ Paused':'▶ Resume');}};
+document.getElementById('gFire').addEventListener('pointerdown',function(e){e.preventDefault();shoot();});
+cv.addEventListener('pointerdown',function(){if(!running)start();else shoot();});
+document.addEventListener('keydown',function(e){
+ var k=e.key.toLowerCase();
+ if(running&&['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(k)){e.preventDefault();e.stopPropagation();}
+ keys[k]=true;if(k===' '&&!e.repeat)shoot();
+},true);
+document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;},true);
+/* joystick */
+var joyEl=document.getElementById('joy'),knob=document.getElementById('joyKnob'),joyId=null;
+function joyMove(e){var r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ var dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),max=r.width/2-18;
+ if(m>max){dx*=max/m;dy*=max/m;}
+ joy.x=dx/max;joy.y=dy/max;knob.style.transform='translate('+dx+'px,'+dy+'px)';}
+joyEl.addEventListener('pointerdown',function(e){joyId=e.pointerId;joyEl.setPointerCapture(joyId);if(!running)start();joyMove(e);});
+joyEl.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(e);});
+function joyEnd(){joyId=null;joy.x=0;joy.y=0;knob.style.transform='';}
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+resize();reset();for(var i=0;i<5;i++)spawnCoin();requestAnimationFrame(loop);
+var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){resize();},150);});
+window.__apsGame={start:start,shoot:shoot,state:function(){return{score:score,lives:lives,level:level,running:running,bugs:bugs.length,coins:coins.length};}};
 })();
 </script>
 </body>

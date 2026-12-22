@@ -102,9 +102,39 @@ h1,h2{text-shadow:0 10px 30px rgba(0,0,0,.35)}
 .panel,.card,section article{background-image:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,0) 38%)}
 a,button{transition-timing-function:cubic-bezier(.22,1,.36,1)}
 img{image-rendering:auto}
+
+/* additions premium */
+.ticker{display:flex;align-items:center;gap:14px;margin-top:26px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(14px,2vw,19px)}
+.ticker .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+#roleTicker{color:var(--crimson2);min-height:1.4em;transition:opacity .35s,transform .35s}
+#roleTicker.swap{opacity:0;transform:translateY(10px)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chips span{padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);font-size:13px;font-weight:800;letter-spacing:.05em}
+.chips b{color:var(--crimson2)}
+.scrollind{margin-top:44px;display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px;letter-spacing:.26em;text-transform:uppercase}
+.mouse{width:26px;height:42px;border:2px solid var(--muted);border-radius:14px;position:relative;flex:none}
+.mouse:after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:4px;background:var(--crimson2);animation:wheel 1.8s infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{opacity:0}}
+.letter{cursor:default;transition:color .25s}
+.letter:hover{color:var(--crimson2);-webkit-text-stroke-color:var(--crimson2)}
+.marquee.alt{background:transparent;color:var(--cream);border-block:1px solid var(--line)}
+.marquee.alt .marquee-track{animation-direction:reverse}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:38px}
+.svc{border:1px solid var(--line);border-radius:24px;padding:28px;background:var(--panel);transition:transform .3s,border-color .3s}
+.svc:hover{transform:translateY(-8px);border-color:var(--crimson)}
+.svc .n{color:var(--crimson2);font-weight:950;letter-spacing:.2em}
+.svc h3{font-size:23px;margin:14px 0 10px}.svc p{color:var(--muted)}
+.wbcband{margin:0 clamp(18px,4vw,48px);border:1px solid rgba(225,29,63,.45);border-radius:32px;padding:clamp(36px,6vw,64px);background:radial-gradient(700px 340px at 90% 0%,rgba(225,29,63,.30),transparent 60%),var(--panel);display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:center}
+.wbcband h2{font-size:clamp(32px,5vw,58px)}
+.wbcband p{color:var(--muted);max-width:560px;margin-top:14px;font-size:17px}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--crimson);z-index:60;width:0}
+.totop{position:fixed;right:18px;bottom:18px;z-index:55;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:rgba(23,17,19,.9);color:var(--cream);font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:.3s}
+.totop.show{opacity:1;pointer-events:auto}
+@media(max-width:760px){.wbcband{margin:0 14px;padding:34px 22px;border-radius:24px}.ticker{flex-wrap:wrap}}
 </style></head>
-<body>
-<nav><a class="logo" href="#top">APS<b>.</b></a><div class="navlinks"><a href="#about">About</a><a href="#play">Play</a><a href="#work">Work</a><a href="#contact">Contact</a></div></nav>
+<body><div class="progress" id="progress"></div>
+<nav><a class="logo" href="#top">APS<b>.</b></a><div class="navlinks"><a href="#about">About</a><a href="#play">Play</a><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></div></nav>
 
 <header class="hero" id="top">
 <p class="eyebrow">Frontend Developer · Founder, WBC</p>
@@ -114,12 +144,15 @@ img{image-rendering:auto}
 <span class="line red" data-text="SINGH"></span>
 </h1>
 <p class="hero-sub">I build fast, expressive interfaces with <strong>JavaScript, HTML &amp; CSS</strong> — and I am <strong>currently learning React</strong>. I founded <strong>WBC — Web Builders Community</strong> and its AI-mentor platform, THE WEB THAT THINKS.</p>
+
+<div class="ticker"><span class="dot"></span><span>Now building</span><span id="roleTicker">Frontend Interfaces</span></div>
+<div class="chips"><span><b>✦</b> JavaScript · HTML · CSS</span><span><b>✦</b> React — currently learning</span><span><b>✦</b> Founder, WBC</span><span><b>✦</b> AI-mentor platform</span><span><b>✦</b> PHP &amp; Laravel builds</span><span><b>✦</b> Open to internships &amp; clients</span></div>
 <div class="cta">
 <a class="btn primary magnetic" href="#work">See the work ↓</a>
 <a class="btn magnetic" href="https://github.com/amitpratap112802-code" target="_blank" rel="noopener">GitHub ↗</a>
 <a class="btn magnetic" href="https://www.linkedin.com/in/amit-pratap-singh47/" target="_blank" rel="noopener">LinkedIn ↗</a>
 </div>
-<p class="scrollhint">Scroll — the type moves with you</p>
+<div class="scrollind"><span class="mouse"></span><span>Scroll — the type moves with you</span></div>
 </header>
 
 <div class="marquee" aria-hidden="true"><span class="marquee-track" id="marquee"></span></div>
@@ -153,6 +186,7 @@ img{image-rendering:auto}
 </div>
 </section>
 
+<div class="marquee alt" aria-hidden="true"><span class="marquee-track" id="projMarquee"></span></div>
 <section id="work">
 <div class="projects-head">
 <div><p class="kicker reveal">03 — Selected work</p><h2 class="reveal">Built &amp; <em>shipped</em></h2></div>
@@ -167,8 +201,23 @@ img{image-rendering:auto}
 </div>
 </section>
 
-<div class="contact" id="contact">
-<p class="kicker" style="color:#fff">04 — Contact</p>
+
+<section id="services">
+<p class="kicker reveal">04 — Services</p>
+<h2 class="reveal">What I can <em>build</em> for you</h2>
+<div class="services">
+<article class="svc reveal"><div class="n">01</div><h3>Landing Pages</h3><p>Fast, bold, conversion-focused landing pages with motion that makes people stop scrolling.</p></article>
+<article class="svc reveal"><div class="n">02</div><h3>Business Websites</h3><p>Complete responsive websites for clinics, stores and local businesses — clean design, real content.</p></article>
+<article class="svc reveal"><div class="n">03</div><h3>Interactive Portfolios</h3><p>Kinetic, gaming and motion portfolios like this one — your work presented as an experience.</p></article>
+<article class="svc reveal"><div class="n">04</div><h3>PHP &amp; Laravel Apps</h3><p>Chat apps, dashboards and e-commerce builds with real backends, auth and databases.</p></article>
+</div>
+</section>
+<div class="wbcband reveal">
+<div><p class="kicker">Founder — Web Builders Community</p><h2>Learn by <em>building.</em></h2><p>WBC is where beginners build real projects with AI mentors instead of only watching tutorials. THE WEB THAT THINKS is our learning platform — mentor-first, project-first.</p></div>
+<a class="btn primary magnetic" href="https://chat.whatsapp.com/IUUTJWmWRPFLevLbHe7Z7a" target="_blank" rel="noopener">Join WBC ↗</a>
+</div>
+<section style="padding-bottom:0"></section><div class="contact" id="contact">
+<p class="kicker" style="color:#fff">05 — Contact</p>
 <h2 class="reveal">Let's build<br><em>something loud.</em></h2>
 <p class="reveal">Open to frontend opportunities, internships and client websites. The fastest way to reach me is email.</p>
 <div class="cta reveal">
@@ -178,7 +227,7 @@ img{image-rendering:auto}
 </div>
 </div>
 
-<footer><span>© <span id="year"></span> Amit Pratap Singh</span><span>Frontend Developer · JavaScript · HTML · CSS · React (currently learning)</span></footer>
+<footer><span>© <span id="year"></span> Amit Pratap Singh</span><span>Frontend Developer · JavaScript · HTML · CSS · React (currently learning)</span></footer><button class="totop" id="totop" aria-label="Back to top">↑</button>
 
 <script>
 // Letter-by-letter hero
@@ -257,6 +306,18 @@ canvas.addEventListener('pointerleave',function(){pointer.x=-9999;pointer.y=-999
 document.getElementById('dropBtn').addEventListener('click',function(){spawn(24);});
 resize();spawn(64);step();
 var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(resize,150);});
+
+// Role ticker
+(function(){var roles=['Frontend Interfaces','AI-Mentor Platform','Kinetic Portfolios','PHP & Laravel Apps','WBC Community'];var i=0,el=document.getElementById('roleTicker');
+setInterval(function(){el.classList.add('swap');setTimeout(function(){i=(i+1)%roles.length;el.textContent=roles[i];el.classList.remove('swap');},360);},2600);})();
+// Project marquee
+(function(){var t='THE WEB THAT THINKS ✦ WHISPER ✦ INSTAGRAM CLONE ✦ LARAVEL DASHBOARD ✦ AP STORE ✦ ';document.getElementById('projMarquee').textContent=t.repeat(4);})();
+// Letter hover bounce
+document.querySelectorAll('.letter').forEach(function(l){l.addEventListener('pointerenter',function(){l.animate([{transform:'translateY(0)'},{transform:'translateY(-16px) rotate(-4deg)'},{transform:'translateY(0)'}],{duration:450,easing:'cubic-bezier(.2,.9,.2,1)'});});});
+// Progress + totop
+var prog=document.getElementById('progress'),totop=document.getElementById('totop');
+addEventListener('scroll',function(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;prog.style.width=p+'%';totop.classList.toggle('show',h.scrollTop>700);},{passive:true});
+totop.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'});});
 document.getElementById('year').textContent=new Date().getFullYear();
 </script>
 </body></html>
