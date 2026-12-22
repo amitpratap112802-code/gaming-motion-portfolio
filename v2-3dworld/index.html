@@ -146,6 +146,12 @@ footer a{color:var(--cyan);text-decoration:none}
 @keyframes popIn{0%{transform:translateY(26px) scale(.96)}60%{transform:translateY(-4px) scale(1.01)}100%{transform:none}}
 .minimap-box{box-shadow:0 16px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
 #minimap{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.compass{position:absolute;top:150px;left:16px;z-index:9;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 8px;backdrop-filter:blur(10px);box-shadow:0 14px 34px rgba(0,0,0,.4);font-size:12px;font-weight:800;color:var(--text)}
+.compass .needle{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,179,64,.16);border:1px solid rgba(255,179,64,.55);color:var(--amber);font-size:16px;transition:transform .18s linear}
+.compass small{display:block;color:var(--muted);font-weight:700;font-size:10.5px;letter-spacing:.4px}
+.return-btn{position:absolute;left:16px;bottom:152px;z-index:9;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;cursor:pointer;backdrop-filter:blur(10px);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.return-btn:hover{border-color:var(--amber);color:var(--amber)}
+@media(max-width:640px){.compass{top:172px;left:10px;padding:5px 11px 5px 6px}.return-btn{left:10px;bottom:auto;top:224px;padding:7px 12px}}
 .discovery-toast{position:absolute;top:86px;left:50%;transform:translate(-50%,-16px);z-index:12;background:rgba(10,18,34,.9);border:1px solid var(--amber);color:#fff;padding:9px 18px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:2px;opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,1.4,.3,1);box-shadow:0 14px 36px rgba(0,0,0,.45),0 0 30px -8px var(--amber);white-space:nowrap}
 .discovery-toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:640px){.discovery-toast{top:118px;font-size:10.5px}}
@@ -196,6 +202,8 @@ footer a{color:var(--cyan);text-decoration:none}
     </nav>
   </div>
 
+  <div class="compass" id="compass" aria-live="polite"><span class="needle" id="compassNeedle">➤</span><span><span id="compassLabel">Next landmark</span><small id="compassSub">follow the beacon</small></span></div>
+  <button class="return-btn" id="returnSpawn" type="button">⌂ Return to Spawn</button>
   <div class="discovery-toast" id="discoveryToast">✦ NEW ZONE DISCOVERED</div>
   <figure class="minimap-box" aria-label="Minimap">
     <figcaption>MINIMAP</figcaption>
@@ -204,7 +212,7 @@ footer a{color:var(--cyan);text-decoration:none}
 
   <div class="hint" aria-hidden="true">
     <b>Drive:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><br>
-    <b>Boost:</b> <kbd>Shift</kbd> &nbsp;·&nbsp; <b>Or click</b> anywhere to drive there<br>
+    <b>Boost:</b> <kbd>Shift</kbd> &nbsp;·&nbsp; <b>Brake:</b> <kbd>Space</kbd><br> &nbsp;·&nbsp; <b>Or click</b> anywhere to drive there<br>
     Reach a glowing building to open its card
   </div>
 
@@ -352,6 +360,7 @@ window.addEventListener("keydown", e => {
 window.addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
 window.addEventListener("blur", () => keys.clear());
 
+window.addEventListener("keydown", e => { if (e.key === " " && e.target === document.body) e.preventDefault(); });
 canvas.addEventListener("pointerdown", e => {
   const r = canvas.getBoundingClientRect();
   driveTarget = {
@@ -382,6 +391,22 @@ joyEl.addEventListener("pointercancel", joyEnd);
 const popup = document.getElementById("popup");
 const $ = id => document.getElementById(id);
 let toastTimer = null;
+let quality = (window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? .55 : 1;  /* adaptive quality */
+let frameEMA = 16;
+document.getElementById("returnSpawn").addEventListener("click", () => {
+  driveTarget = { x: 1200, y: 990 };   /* drive back to Spawn Plaza */
+});
+function updateCompass(){
+  const targets = ZONES.filter(z => PROJECT_IDS.includes(z.id) && !visited.has(z.id));
+  const pool = targets.length ? targets : ZONES.filter(z => PROJECT_IDS.includes(z.id));
+  let best = null, bd = 1e9;
+  for (const z of pool){ const d = Math.hypot(z.x-player.x, z.y-player.y); if (d<bd){bd=d;best=z;} }
+  if (!best) return;
+  const ang = Math.atan2(best.y-player.y, best.x-player.x);
+  document.getElementById("compassNeedle").style.transform = `rotate(${ang}rad)`;
+  document.getElementById("compassLabel").textContent = targets.length ? "Next: " + best.title.split("—")[0].trim() : "All landmarks found ✦";
+  document.getElementById("compassSub").textContent = targets.length ? Math.round(bd/10) + " m · follow the beacon" : "roam freely or return to spawn";
+}
 function openPopup(zone){
   activeZone = zone;
   const isNew = !visited.has(zone.id);
@@ -516,10 +541,12 @@ function step(dt){
   const boost = (keys.has("shift")) ? 1.65 : 1;
   const SPEED = 335 * boost, ACCEL = (ix || iy) ? 5.2 : 3.4;   /* smooth launch, gentle coast */
   const m = Math.hypot(ix, iy) || 1;
-  const tx = ix ? ix / m * SPEED * Math.min(1, Math.hypot(ix, iy)) : 0;
-  const ty = iy ? iy / m * SPEED * Math.min(1, Math.hypot(ix, iy)) : 0;
-  player.vx += (tx - player.vx) * Math.min(1, ACCEL * dt);
-  player.vy += (ty - player.vy) * Math.min(1, ACCEL * dt);
+  let tx = ix ? ix / m * SPEED * Math.min(1, Math.hypot(ix, iy)) : 0;
+  let ty = iy ? iy / m * SPEED * Math.min(1, Math.hypot(ix, iy)) : 0;
+  if (keys.has(" ")){ tx = 0; ty = 0; }        /* Space = brake */
+  const accelNow = keys.has(" ") ? 9 : ACCEL;
+  player.vx += (tx - player.vx) * Math.min(1, accelNow * dt);
+  player.vy += (ty - player.vy) * Math.min(1, accelNow * dt);
   player.x += player.vx * dt; player.y += player.vy * dt;
   collide();
   const sp = Math.hypot(player.vx, player.vy);
@@ -625,6 +652,19 @@ function drawGround(t){
       ctx.strokeStyle = "rgba(20,80,45,.28)"; ctx.lineWidth = 7;
       rr(x + 5, y + 7, w - 10, h - 10, 32); ctx.stroke();
     });
+  /* terrain elevation: contour rings + sunlit slope on each park plateau */
+  [[180,180,600,440],[1620,180,600,440],[180,980,600,440],[1620,980,600,440],[900,90,600,420],[900,1090,600,420]]
+    .forEach(([x,y,w,h],pi) => {
+      for (let i=1;i<=3;i++){
+        ctx.strokeStyle = `rgba(255,255,255,${.10-i*.02})`; ctx.lineWidth = 2;
+        rr(x+i*34, y+i*26, w-i*68, h-i*52, 30); ctx.stroke();
+        ctx.strokeStyle = "rgba(18,80,45,.16)";
+        rr(x+i*34+3, y+i*26+4, w-i*68, h-i*52, 30); ctx.stroke();
+      }
+      const slope = ctx.createLinearGradient(x,y,x+w*.55,y+h*.55);
+      slope.addColorStop(0,"rgba(255,248,200,.16)"); slope.addColorStop(1,"rgba(255,248,200,0)");
+      ctx.fillStyle=slope; rr(x,y,w,h,36); ctx.fill();
+    });
   /* stone paths from roads to every building door */
   ctx.lineCap = "round";
   for (const z of ZONES){
@@ -677,7 +717,7 @@ function drawGround(t){
   [120, 185, 248].forEach(r => { ctx.beginPath(); ctx.arc(1200, 800, r, 0, 6.29); ctx.stroke(); });
   /* grass tufts + flowers */
   ctx.lineCap = "round";
-  for (const gr of grass){
+  for (let gi=0; gi<grass.length; gi++){ const gr=grass[gi]; if (gi % Math.max(1,Math.round(1/quality)) !== 0) continue;
     const sway = REDUCED ? 0 : Math.sin(t/800 + gr.p) * 2;
     ctx.strokeStyle = "rgba(28,110,58,.75)"; ctx.lineWidth = 2;
     for (let i=-1;i<=1;i++){
@@ -685,7 +725,7 @@ function drawGround(t){
       ctx.quadraticCurveTo(gr.x+i*5*gr.s+sway, gr.y-7*gr.s, gr.x+i*7*gr.s+sway*1.6, gr.y-12*gr.s); ctx.stroke();
     }
   }
-  for (const f of flowers){
+  for (let fi=0; fi<flowers.length; fi++){ const f=flowers[fi]; if (quality<.7 && fi%2) continue;
     ctx.fillStyle = f.c;
     for (let i=0;i<5;i++){ const a=i/5*6.28+f.p;
       ctx.beginPath(); ctx.arc(f.x+Math.cos(a)*4, f.y+Math.sin(a)*4, 3.2, 0, 6.29); ctx.fill(); }
@@ -741,6 +781,14 @@ function drawTree(tr, t){
   ctx.beginPath(); ctx.ellipse(tr.x + 24 * tr.s, tr.y + 17 * tr.s, 30 * tr.s, 12 * tr.s, .35, 0, 6.29); ctx.fill();
   ctx.fillStyle = "#5a4030"; ctx.fillRect(tr.x - 3 * tr.s, tr.y, 6 * tr.s, 14 * tr.s);
   const greens = ["#1e9e6a", "#27b97e", "#17875a"];
+  if (tr.hue > .82){            /* pine variant */
+    ctx.fillStyle = "#14532d";
+    for (let i=0;i<3;i++){ const wdt=(26-i*6)*tr.s, yy=tr.y-(6+i*15)*tr.s;
+      ctx.beginPath(); ctx.moveTo(tr.x+sway, yy-20*tr.s); ctx.lineTo(tr.x+sway-wdt/2, yy); ctx.lineTo(tr.x+sway+wdt/2, yy); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle="rgba(255,255,255,.18)";
+    ctx.beginPath(); ctx.moveTo(tr.x+sway, tr.y-56*tr.s); ctx.lineTo(tr.x+sway-6*tr.s, tr.y-40*tr.s); ctx.lineTo(tr.x+sway+2*tr.s, tr.y-40*tr.s); ctx.closePath(); ctx.fill();
+    return;
+  }
   const cx = tr.x + sway, cy = tr.y - 14 * tr.s;
   ctx.fillStyle = shade(greens[(tr.hue * 3) | 0], .72);            /* shaded under-canopy */
   ctx.beginPath(); ctx.arc(cx + 5 * tr.s, cy + 6 * tr.s, 20 * tr.s, 0, 6.29); ctx.fill();
@@ -748,6 +796,11 @@ function drawTree(tr, t){
   ctx.beginPath(); ctx.arc(cx, cy, 21 * tr.s, 0, 6.29); ctx.fill();
   ctx.beginPath(); ctx.arc(cx - 13 * tr.s, cy + 7 * tr.s, 12 * tr.s, 0, 6.29); ctx.fill();
   ctx.beginPath(); ctx.arc(cx + 13 * tr.s, cy + 6 * tr.s, 11 * tr.s, 0, 6.29); ctx.fill();
+  if (tr.hue < .14){            /* blossom variant */
+    ctx.fillStyle = "rgba(255,183,213,.85)";
+    [[-12,-6],[10,-10],[0,4],[-6,10],[13,6]].forEach(([dx,dy])=>{
+      ctx.beginPath(); ctx.arc(cx+dx*tr.s, cy+dy*tr.s, 5.5*tr.s, 0, 6.29); ctx.fill(); });
+  }
   ctx.fillStyle = "rgba(255,255,255,.16)";                         /* lit crown, north-west */
   ctx.beginPath(); ctx.arc(cx - 7 * tr.s, cy - 8 * tr.s, 10 * tr.s, 0, 6.29); ctx.fill();
 }
@@ -845,9 +898,20 @@ function drawBuilding(z, t){
     ctx.fillStyle = (rI * 5 + cI + z.x) % 3 ? "rgba(186,230,253,.95)" : "rgba(125,190,235,.8)";
     ctx.fillRect(wx, wy, 19, 11);
   }
+  /* east facade glass panels with sky reflection */
+  for (let i=0;i<3;i++){
+    const gx = x + w + (lift*.38)*(i/3) - 6, gy = y + 18 + i*((h-36)/3);
+    const gg = ctx.createLinearGradient(gx, gy, gx+22, gy+30);
+    gg.addColorStop(0,"rgba(186,230,253,.95)"); gg.addColorStop(.5,"rgba(96,165,220,.75)"); gg.addColorStop(1,"rgba(186,230,253,.9)");
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx-16,gy-14); ctx.lineTo(gx-16,gy+16); ctx.lineTo(gx,gy+30); ctx.closePath(); ctx.fill();
+  }
   /* door */
   ctx.fillStyle = "#0d1428"; rr(z.x - 19, y + h - 46, 38, 46, 8); ctx.fill();
   ctx.strokeStyle = z.color; ctx.lineWidth = 2.5; ctx.stroke();
+  const dg = ctx.createLinearGradient(z.x-19, y+h-46, z.x+19, y+h);
+  dg.addColorStop(0,"rgba(186,230,253,.55)"); dg.addColorStop(.45,"rgba(186,230,253,.08)"); dg.addColorStop(1,"rgba(186,230,253,.35)");
+  ctx.fillStyle = dg; rr(z.x-19, y+h-46, 38, 46, 8); ctx.fill();
   ctx.fillStyle = "#e7dfca"; rr(z.x - 30, y + h + 2, 60, 9, 3); ctx.fill();
   ctx.fillStyle = "#d8cdb2"; rr(z.x - 38, y + h + 11, 76, 9, 3); ctx.fill();
   /* roof */
@@ -867,6 +931,10 @@ function drawBuilding(z, t){
   ctx.strokeStyle = "rgba(255,255,255,.3)"; ctx.lineWidth = 1.4;
   rr(tx + 22, ty + 20, 34, 24, 5); ctx.stroke();
   rr(tx + w - 56, ty + h - 44, 34, 24, 5); ctx.stroke();
+  ctx.save(); rr(tx,ty,w,h,16); ctx.clip();
+  const sky = ctx.createLinearGradient(tx,ty,tx+w,ty+h);
+  sky.addColorStop(.32,"rgba(255,255,255,0)"); sky.addColorStop(.46,"rgba(255,255,255,.20)"); sky.addColorStop(.6,"rgba(255,255,255,0)");
+  ctx.fillStyle=sky; ctx.fillRect(tx,ty,w,h); ctx.restore();
   /* rooftop icon badge */
   ctx.fillStyle = "rgba(10,15,34,.82)";
   ctx.beginPath(); ctx.arc(tx + w / 2, ty + h / 2, 37, 0, 6.29); ctx.fill();
@@ -952,7 +1020,11 @@ function drawMinimap(t){
 /* ---------- main loop ---------- */
 let last = performance.now();
 function frame(now){
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const rawMs = now - last;
+  const dt = Math.min(0.05, rawMs / 1000); last = now;
+  frameEMA = frameEMA * .95 + Math.min(rawMs, 100) * .05;      /* adaptive quality, honest perf */
+  if (frameEMA > 26 && quality > .4) quality = Math.max(.4, quality - .01);
+  else if (frameEMA < 17.5 && quality < 1) quality = Math.min(1, quality + .004);
   const speed = step(dt);
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.fillStyle = "#8fd0f5"; ctx.fillRect(0, 0, view.w, view.h);
@@ -968,9 +1040,18 @@ function frame(now){
     { y: player.y + 20, fn: () => drawPlayer(now, speed) }
   ].sort((a, b) => a.y - b.y);
   drawables.forEach(d => d.fn());
-  drawCloudShadows(now);      /* light passing over roofs and car too */
-  drawWind(now);
+  if (quality > .45) drawCloudShadows(now);      /* light passing over roofs and car too */
+  if (quality > .6) drawWind(now);
   drawForeground(now);
+  /* cinematic sunlight + horizon haze (screen space) */
+  ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
+  const sun = ctx.createRadialGradient(view.w*.08,-view.h*.1,40,view.w*.08,-view.h*.1,view.w*.75);
+  sun.addColorStop(0,"rgba(255,244,200,.20)"); sun.addColorStop(1,"rgba(255,244,200,0)");
+  ctx.fillStyle=sun; ctx.fillRect(0,0,view.w,view.h);
+  const haze = ctx.createLinearGradient(0,0,0,view.h*.34);
+  haze.addColorStop(0,"rgba(210,238,255,.20)"); haze.addColorStop(1,"rgba(210,238,255,0)");
+  ctx.fillStyle=haze; ctx.fillRect(0,0,view.w,view.h*.34);
+  updateCompass();
   drawMinimap(now);
   requestAnimationFrame(frame);
 }
