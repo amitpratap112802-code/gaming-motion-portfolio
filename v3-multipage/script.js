@@ -69,11 +69,16 @@ if(ticker){var roles=['Frontend Interfaces','AI-Mentor Platform','Kinetic Portfo
  setInterval(function(){ticker.classList.add('swap');setTimeout(function(){ri=(ri+1)%roles.length;ticker.textContent=roles[ri];ticker.classList.remove('swap')},360)},2600);}
 // falling letters playground
 var canvas=document.getElementById('stage');
-if(canvas){var ctx=canvas.getContext('2d'),W=0,H=0,falling=[],pointer={x:-9999,y:-9999};
+if(canvas){var ctx=canvas.getContext('2d'),W=0,H=0,falling=[],typed=[],playVisible=false,pointer={x:-9999,y:-9999};
  var GLYPHS='AMITPRATAPSINGHWEBCODEJSHTMLCSSREACTWBC{}<>/;=+*',COLORS=['#f6ead8','#ff3b57','#e11d3f','#c9b8a6','#ffffff'];
  function resize(){var r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
  function spawn(n){for(var i=0;i<n;i++){var size=22+Math.random()*44;falling.push({ch:GLYPHS[Math.floor(Math.random()*GLYPHS.length)],x:20+Math.random()*Math.max(40,W-40),y:-40-Math.random()*H*.6,vx:(Math.random()-.5)*2,vy:Math.random()*2,size:size,rot:(Math.random()-.5)*.8,vr:(Math.random()-.5)*.04,color:COLORS[Math.floor(Math.random()*COLORS.length)]});}if(falling.length>140)falling.splice(0,falling.length-140);}
- (function step(){ctx.clearRect(0,0,W,H);var floor=H-8;falling.forEach(function(L){L.vy+=.35;L.x+=L.vx;L.y+=L.vy;L.rot+=L.vr;
+ function layoutTyped(){var gap=Math.min(58,Math.max(34,(W-80)/Math.max(typed.length,1))),startX=W/2-gap*(typed.length-1)/2;
+  typed.forEach(function(L,i){L.tx=startX+gap*i;L.ty=64;L.tsize=Math.min(56,gap*1.05);});}
+ (function step(){ctx.clearRect(0,0,W,H);var floor=H-8;falling.forEach(function(L){
+   if(L.state==='typed'){L.x+=(L.tx-L.x)*.09;L.y+=(L.ty-L.y)*.09;L.rot+=(0-L.rot)*.12;L.size+=(L.tsize-L.size)*.09;
+    ctx.save();ctx.translate(L.x,L.y);ctx.rotate(L.rot);ctx.font='900 '+L.size+'px Helvetica,Arial,sans-serif';ctx.fillStyle=L.color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L.ch,0,0);ctx.restore();return;}
+   L.vy+=.35;L.x+=L.vx;L.y+=L.vy;L.rot+=L.vr;
    var dx=L.x-pointer.x,dy=L.y-pointer.y,d2=dx*dx+dy*dy;
    if(d2<12100&&d2>1){var d=Math.sqrt(d2),f=(110-d)/110*2.6;L.vx+=dx/d*f;L.vy+=dy/d*f-.4;}
    if(L.y>floor-L.size*.35){L.y=floor-L.size*.35;L.vy*=-.62;L.vx*=.86;L.vr*=.7;if(Math.abs(L.vy)<.6)L.vy=0;}
@@ -84,6 +89,17 @@ if(canvas){var ctx=canvas.getContext('2d'),W=0,H=0,falling=[],pointer={x:-9999,y
  canvas.addEventListener('pointermove',setP);canvas.addEventListener('pointerdown',function(e){setP(e);spawn(10)});
  canvas.addEventListener('pointerleave',function(){pointer.x=pointer.y=-9999});
  var db=document.getElementById('dropBtn');if(db)db.addEventListener('click',function(){spawn(24)});
+ new IntersectionObserver(function(es){playVisible=es[0].isIntersecting&&es[0].intersectionRatio>.3;window.__apsPlayVisible=playVisible;},{threshold:[0,.3,.6]}).observe(canvas);
+ addEventListener('keydown',function(e){
+  if(!playVisible||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==='Backspace'){var last=typed.pop();if(last){last.state='falling';last.vx=(Math.random()-.5)*2;last.vy=0;last.vr=(Math.random()-.5)*.06;layoutTyped();}e.preventDefault();return;}
+  if(!/^[a-zA-Z]$/.test(e.key)||typed.length>=14)return;
+  var ch=e.key.toUpperCase(),best=null;
+  falling.forEach(function(L){if(L.ch===ch&&L.state!=='typed'&&(!best||L.y>best.y))best=L;});
+  if(!best){canvas.style.transform='translateX(3px)';setTimeout(function(){canvas.style.transform=''},70);return;}
+  best.state='typed';best.vx=best.vy=best.vr=0;typed.push(best);layoutTyped();
+ });
  resize();spawn(64);var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(resize,150)});}
 // project filters + modal
 document.querySelectorAll('[data-filter]').forEach(function(btn){btn.addEventListener('click',function(){
@@ -115,6 +131,7 @@ var pages={'1':'index.html','2':'about.html','3':'projects.html','4':'services.h
 addEventListener('keydown',function(e){
  if(e.key==='Escape'){closeModal();return;}
  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if(window.__apsPlayVisible&&/^[a-zA-Z]$/.test(e.key))return;
  if(pages[e.key])location.href=pages[e.key];
  else if(e.key.toLowerCase()==='t'){var cur=document.body.dataset.accent||'crimson';setAccent(accents[(accents.indexOf(cur)+1)%accents.length]);}
 });
